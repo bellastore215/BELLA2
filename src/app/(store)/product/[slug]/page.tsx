@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/product-detail";
 import { findProduct, products } from "@/lib/catalog";
-import { formatMinor } from "@/lib/money";
+import { CURRENCY, formatMinor } from "@/lib/money";
 
 type Params = { slug: string };
 
@@ -33,7 +33,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     .map((variant) => ({
       "@type": "Offer",
       sku: variant.sku,
-      priceCurrency: "SAR",
+      priceCurrency: CURRENCY,
       price: (variant.priceMinor / 100).toFixed(2),
       availability: "https://schema.org/InStock",
       name: `${product.title} ${variant.sizeMl} مل`,

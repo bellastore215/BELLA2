@@ -80,7 +80,7 @@ export function ShopBrowser() {
           المتاح فقط
         </label>
         <label>
-          أقصى سعر بيع يبدأ من {maxPrice} ر.س
+          أقصى سعر بيع يبدأ من {maxPrice} ₪
           <input type="range" min={80} max={200} value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} className="ms-2 align-middle" />
         </label>
       </div>

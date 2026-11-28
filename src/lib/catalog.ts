@@ -6,7 +6,7 @@ export type SizeMl = (typeof SIZES)[number];
 export type Variant = {
   sizeMl: SizeMl;
   sku: string;
-  /** Selling price in halalas. Never derived from the reference price. */
+  /** Selling price in agorot. Never derived from the reference price. */
   priceMinor: number;
   stock: number;
   active: boolean;

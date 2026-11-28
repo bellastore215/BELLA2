@@ -32,7 +32,7 @@ export type DemoOrder = {
   discountMinor: number;
   deliveryMinor: number;
   totalMinor: number;
-  currency: "SAR";
+  currency: "ILS";
   notice: string;
 };
 
@@ -109,7 +109,7 @@ export function placeDemoOrder(input: unknown): { ok: true; order: DemoOrder } |
     discountMinor,
     deliveryMinor: fee,
     totalMinor,
-    currency: "SAR",
+    currency: "ILS",
     notice:
       "طلب تجريبي محفوظ على هذا الخادم مؤقتاً. لم يُحصَّل أي مبلغ ولن يُشحن. الدفع عند الاستلام غير مفعّل كعملية دفع حقيقية.",
   };

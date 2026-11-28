@@ -1,7 +1,7 @@
-/** Demo currency until the merchant confirms. Amounts are integer halalas. */
-export const CURRENCY = "SAR" as const;
-export const CURRENCY_LABEL = "ر.س";
-export const CURRENCY_IS_CONFIRMED = false;
+/** Official store currency. Amounts are integer agorot (1 ILS = 100). */
+export const CURRENCY = "ILS" as const;
+export const CURRENCY_LABEL = "₪";
+export const CURRENCY_IS_CONFIRMED = true;
 
 const formatter = new Intl.NumberFormat("ar", {
   numberingSystem: "latn",
@@ -18,7 +18,7 @@ export function assertMinor(amount: number): number {
   return amount;
 }
 
-/** Display-only reference price: 20% above the selling price, rounded to one halala. */
+/** Display-only reference price: 20% above the selling price, rounded to one agora. */
 export function referenceMinor(sellingMinor: number): number {
   return Math.round(assertMinor(sellingMinor) * 1.2);
 }

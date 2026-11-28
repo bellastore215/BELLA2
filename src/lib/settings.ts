@@ -1,8 +1,8 @@
 /** Merchant-configurable demo settings. Fees are fixtures until confirmed. */
 export const storeSettings = {
   name: "سديل",
-  currency: "SAR" as const,
-  currencyConfirmed: false,
+  currency: "ILS" as const,
+  currencyConfirmed: true,
   paymentMethods: ["cod"] as const,
   deliveryZones: [
     { id: "riyadh", city: "الرياض", feeMinor: 2000 },
