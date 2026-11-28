@@ -1,25 +1,15 @@
-const PRODUCTS = [
-  { id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", image: "assets/miss-dior.jpg", blurb: "ورد ناعم ولمسة فواكه، هدية أنيقة للمساء.", sizes: { 20: 96, 30: 138, 40: 176 } },
-  { id: "diamonds", brand: "Emporio Armani", name: "Diamonds", image: "assets/armani-diamonds.jpg", blurb: "زجاجة ماسية شفافة بمسك نظيف ولمعة خفيفة.", sizes: { 20: 84, 30: 118, 40: 152 } },
-  { id: "acqua", brand: "Giorgio Armani", name: "Acqua di Giò", image: "assets/acqua.jpg", blurb: "نسيم بحري منعش، والاسم ظاهر على الزجاجتين.", sizes: { 20: 78, 30: 112, 40: 146 } },
-  { id: "gucci-no3", brand: "Gucci", name: "N°3", image: "assets/gucci-no3.jpg", blurb: "زجاجة غوتشي الكلاسيكية، دفء خشبي وحضور هادئ.", sizes: { 20: 124, 30: 176, 40: 228 } }
-];
 const KEY = "israa-perfume-cart";
-const FREE_FROM = 250;
+const catalog = window.IsraaCatalog;
 let cart = [];
-try { cart = JSON.parse(localStorage.getItem(KEY) || "[]").filter((l) => PRODUCTS.some((p) => p.id === l.id)); } catch { cart = []; }
+try { cart = JSON.parse(localStorage.getItem(KEY) || "[]").filter((l) => catalog.productView(l.id)); } catch { cart = []; }
 
-const money = (n) => "₪" + Number(n).toFixed(2);
+const money = (n) => catalog.money(n);
 const oldPrice = (n) => Math.round(Number(n) * 1.2 * 100) / 100;
-const product = (id) => PRODUCTS.find((p) => p.id === id);
-const goodsTotal = () => cart.reduce((s, l) => s + l.price * l.qty, 0);
+const product = (id) => catalog.productView(id);
+const unitPrice = (id, ml) => catalog.unitPrice(id, ml);
+const goodsTotal = () => cart.reduce((s, l) => s + unitPrice(l.id, l.ml) * l.qty, 0);
 function deliveryFee(city) {
-  if (!city) return 20;
-  if (city.includes("غزة")) return null;
-  if (goodsTotal() >= FREE_FROM) return 0;
-  if (city.includes("القدس") || city.includes("أريحا")) return 30;
-  if (city.includes("رام الله")) return 20;
-  return 25;
+  return catalog.deliveryFee(city, goodsTotal());
 }
 
 function save() {
@@ -44,7 +34,7 @@ function add(id, ml) {
   const key = id + "|" + ml;
   const hit = cart.find((l) => l.key === key);
   if (hit) hit.qty += 1;
-  else cart.push({ key, id, ml: Number(ml), price: p.sizes[ml], qty: 1 });
+  else cart.push({ key, id, ml: Number(ml), qty: 1 });
   save();
   toast("تمت الإضافة إلى السلة");
   if (!document.getElementById("drawer").hidden) renderCart();
@@ -71,7 +61,7 @@ function renderHome() {
       <p>عطور بصور زجاجاتها الأصلية، تعبئة ٢٠ و٣٠ و٤٠ مل، والدفع عند الاستلام.</p>
       <p class="brands">GUCCI · DIOR · ARMANI</p>
     </section>
-    <section class="grid" id="store">${PRODUCTS.map((p) => `
+    <section class="grid" id="store">${catalog.allProducts().map((p) => `
       <article class="card">
         <img src="${p.image}" alt="${p.brand} ${p.name}" />
         <p class="brand">${p.brand}</p>
@@ -85,7 +75,7 @@ function renderHome() {
       <h2>قبل الطلب</h2>
       <ul>
         <li>الدفع نقداً عند الاستلام بعد معاينة الطلب.</li>
-        <li>التوصيل من ₪20 ومجاني من ${money(FREE_FROM)}. غزة غير متاحة حالياً.</li>
+        <li>التوصيل من ₪20 ومجاني من ${money(catalog.FREE_FROM)}. غزة غير متاحة حالياً.</li>
         <li>إذا تأخر التوصيل عن 3 أيام، يمكنك إلغاء الطلبية مجاناً.</li>
         <li>التعبئة الصغيرة ليست زجاجة الماركة الأصلية.</li>
       </ul>
@@ -109,13 +99,13 @@ function renderCart() {
         return `<tr>
           <td><img src="${p.image}" alt="" width="56" height="56"></td>
           <td>${p.brand}<br>${p.name}<br>${l.ml} مل</td>
-          <td>${money(l.price)}<br><s class="was">${money(oldPrice(l.price))}</s></td>
+          <td>${money(unitPrice(l.id, l.ml))}<br><s class="was">${money(oldPrice(unitPrice(l.id, l.ml)))}</s></td>
           <td>
             <button type="button" data-dec="${l.key}">−</button>
             ${l.qty}
             <button type="button" data-inc="${l.key}">+</button>
           </td>
-          <td>${money(l.price * l.qty)}</td>
+          <td>${money(unitPrice(l.id, l.ml) * l.qty)}</td>
         </tr>`;
       }).join("")}</tbody>
     </table>
@@ -145,12 +135,42 @@ function renderCart() {
   paintFee();
   body.querySelectorAll("[data-inc]").forEach((b) => { b.onclick = () => setQty(b.dataset.inc, cart.find((l) => l.key === b.dataset.inc).qty + 1); });
   body.querySelectorAll("[data-dec]").forEach((b) => { b.onclick = () => setQty(b.dataset.dec, cart.find((l) => l.key === b.dataset.dec).qty - 1); });
-  document.getElementById("checkout").onsubmit = (e) => {
+  document.getElementById("checkout").onsubmit = async (e) => {
     e.preventDefault();
-    if (deliveryFee(document.querySelector("[name=city]").value.trim()) == null) return;
-    cart = [];
-    save();
-    body.innerHTML = `<p class="empty">تم استلام الطلب. الدفع عند الاستلام، ويمكنك التحقق من الطلبية قبل الاستلام.</p>`;
+    const form = e.currentTarget;
+    const city = form.city.value.trim();
+    if (deliveryFee(city) == null) return;
+    const button = form.querySelector("button");
+    button.disabled = true;
+    let error = form.querySelector(".order-error");
+    if (!error) {
+      error = document.createElement("p");
+      error.className = "order-error bad";
+      button.before(error);
+    }
+    error.textContent = "";
+    if (!window.IsraaOrders) {
+      error.textContent = "تعذر الاتصال بقاعدة الطلبات. السلة بقيت كما هي.";
+      button.disabled = false;
+      return;
+    }
+    try {
+      const id = await window.IsraaOrders.place({
+        name: form.name.value,
+        phone: form.phone.value,
+        city,
+        address: form.address.value
+      }, cart.map((line) => ({ id: line.id, ml: line.ml, qty: line.qty })));
+      cart = [];
+      save();
+      const signedIn = Boolean(window.IsraaAuthUser);
+      body.innerHTML = `<p class="empty">تم حفظ الطلب ${id}. الدفع عند الاستلام، ويمكنك التحقق من الطلبية قبل الاستلام.${signedIn ? " حالة الطلب تظهر في حسابي." : " أنشئي حساباً قبل الطلب إذا أردتِ متابعة الحالة من حسابي."}</p>`;
+    } catch (err) {
+      error.textContent = err && err.message && !String(err.message).includes("Firebase")
+        ? err.message
+        : "تعذر حفظ الطلب. السلة بقيت كما هي. قد تحتاج قواعد Firestore إلى النشر.";
+      button.disabled = false;
+    }
   };
 }
 
@@ -163,3 +183,9 @@ document.getElementById("close-cart").onclick = () => { document.getElementById(
 document.getElementById("drawer").onclick = (e) => { if (e.target.id === "drawer") document.getElementById("drawer").hidden = true; };
 save();
 renderHome();
+document.addEventListener("israa-prices", () => {
+  renderHome();
+  if (!document.getElementById("drawer").hidden) renderCart();
+});
+const adminLink = document.querySelector(".site a");
+if (adminLink && location.search.includes("emulator")) adminLink.href = "admin.html?emulator=1";

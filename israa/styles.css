@@ -33,7 +33,11 @@ td img { object-fit: contain; background: white; }
 .checkout { display: grid; gap: 0.55rem; margin-top: 0.8rem; }
 .checkout h3 { margin: 0.4rem 0 0; }
 #account-status.ok { color: #0d7a45; }
-#account-status.bad { color: #9d123c; }
+#account-status.bad, .bad { color: #9d123c; }
+.order-list { display: grid; gap: 0.5rem; }
+.order-card { background: white; border: 2px solid #ffb3d4; border-radius: 12px; padding: 0.7rem; }
+.badge { display: inline-block; border-radius: 999px; padding: 0.15rem 0.55rem; background: #ffe4f2; font-size: 0.78rem; }
+.site a { color: inherit; }
 input { min-height: 44px; width: 100%; border: 2px solid #ffb3d4; border-radius: 12px; padding: 0.4rem 0.6rem; }
 .total { font-size: 1.4rem; font-weight: 800; }
 .thanks { text-align: center; font-family: Georgia, serif; font-size: 1.3rem; }

@@ -17,7 +17,7 @@
     </nav>
   </header>
   <main id="app"></main>
-  <footer class="site"><strong>ISRAA · اسراء</strong><p>فخامتك تبدأ بحجمك. دفع عند الاستلام في الضفة والقدس.</p></footer>
+  <footer class="site"><strong>ISRAA · اسراء</strong><p>فخامتك تبدأ بحجمك. دفع عند الاستلام في الضفة والقدس.</p><p><a href="admin.html">إدارة المتجر</a></p></footer>
   <aside class="drawer" id="drawer" hidden>
     <div class="drawer-panel">
       <header class="drawer-head">
@@ -58,11 +58,15 @@
           <label>الهاتف<input name="phoneNumber" inputmode="tel" autocomplete="tel" /></label>
           <button class="add" type="submit">حفظ البيانات</button>
         </form>
+        <h3>طلباتي</h3>
+        <div id="my-orders"><p>جاري تحميل الطلبات…</p></div>
         <button type="button" id="sign-out">تسجيل الخروج</button>
       </div>
     </div>
   </aside>
+  <script src="catalog.js"></script>
   <script src="app.js"></script>
   <script type="module" src="firebase-auth.js"></script>
+  <script type="module" src="store-orders.js"></script>
 </body>
 </html>

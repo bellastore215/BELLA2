@@ -1,4 +1,5 @@
-import { firebaseConfig, firebaseReady } from "./firebase-config.js";
+import { firebaseReady } from "./firebase-config.js";
+import { auth, db } from "./firebase-client.js";
 import { profilePatch, profileWrite, validateLogin, validateRegistration } from "./customer.js";
 
 const statusEl = document.getElementById("account-status");
@@ -82,21 +83,16 @@ if (!firebaseReady) {
   document.getElementById("profile-form").onsubmit = blocked;
   document.getElementById("sign-out").onclick = blocked;
 } else {
-  const [{ initializeApp }, authMod, storeMod] = await Promise.all([
-    import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
+  const [authMod, storeMod] = await Promise.all([
     import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
     import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js")
   ]);
   const {
-    getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect,
+    GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect,
     getRedirectResult, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword,
     sendPasswordResetEmail
   } = authMod;
-  const { getFirestore, doc, getDoc, setDoc, serverTimestamp } = storeMod;
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+  const { doc, getDoc, setDoc, serverTimestamp } = storeMod;
   const google = new GoogleAuthProvider();
   google.setCustomParameters({ prompt: "select_account" });
   let ready = false;
@@ -118,6 +114,7 @@ if (!firebaseReady) {
 
   onAuthStateChanged(auth, async (user) => {
     window.IsraaAuthUser = user || null;
+    document.dispatchEvent(new CustomEvent("israa-auth", { detail: user || null }));
     ready = true;
     if (!user) {
       showGuest();
