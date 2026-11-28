@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>وئام للعطور — فخامة عطرك… على مقاس ميزانيتك</title>
+    <meta
+      name="description"
+      content="وئام متجر ديكَنت للعطور. اكتشف عطوراً من Gucci وDior وGiorgio Armani بأحجام 20 و30 و40 مل. الأسعار في هذه النسخة تجريبية."
+    />
+    <meta name="theme-color" content="#F7F4EE" />
+    <meta name="color-scheme" content="light" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="وئام" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=20" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">تخطي إلى المحتوى</a>
+
+    <p class="demo-banner" role="note">
+      نسخة تطوير: الأسعار والتوفر والصور تجريبية، دون انتساب رسمي للعلامات.
+    </p>
+    <noscript>
+      <p class="noscript-note">
+        JavaScript مطلوب لعرض المنتجات والسلة والبحث. الصفحة الرئيسية وروابطها ظاهرة بدونه.
+      </p>
+    </noscript>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="#/" aria-label="وئام للعطور، الصفحة الرئيسية">
+          <svg class="logo-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="29" height="29" fill="none" stroke="#B39A65" stroke-width="1.2" />
+            <path d="M16 6.5v3.2M13.2 9.7h5.6M12 12.4h8l1 2.1v9.2a5 5 0 0 1-10 0v-9.2l1-2.1z" fill="none" stroke="#1C1B19" stroke-width="1.3" stroke-linejoin="round" />
+          </svg>
+          وئام
+        </a>
+
+        <nav class="desktop-nav" aria-label="التنقل الرئيسي">
+          <a href="#/" data-nav="home-header">الرئيسية</a>
+          <a href="#/shop" data-nav="shop">المتجر</a>
+          <a href="#brands" data-nav="brands">البراندات</a>
+          <a href="#sizes" data-nav="sizes">الأحجام</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="icon-btn mobile-search" href="#/search" data-nav="search" aria-label="البحث">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path d="M16.2 16.2 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </a>
+
+          <form class="header-search" role="search" data-search-form>
+            <label class="visually-hidden" for="header-search">البحث عن عطر</label>
+            <input id="header-search" type="search" name="q" placeholder="ابحث عن عطر أو علامة" dir="auto" autocomplete="off" enterkeyhint="search" />
+            <button type="submit" class="icon-btn" aria-label="تنفيذ البحث">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+                <path d="M16.2 16.2 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
+          </form>
+
+          <a class="account-link" href="#/login" data-account-link data-nav="account">تسجيل الدخول</a>
+          <a class="icon-btn" href="#/cart" data-nav="cart" data-cart-link aria-label="سلة التسوق">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M6.5 7.5h13.2l-1.2 8a2 2 0 0 1-2 1.7H9.1a2 2 0 0 1-2-1.6L6.5 7.5Zm0 0L5.4 4.5H3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="10" cy="19.6" r="1.15" fill="currentColor" />
+              <circle cx="16.5" cy="19.6" r="1.15" fill="currentColor" />
+            </svg>
+            <span class="cart-badge" data-cart-count hidden>0</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="view" id="view-home" data-view="home">
+        <section class="hero" aria-labelledby="hero-title">
+          <img
+            class="hero-photo"
+            src="assets/hero-lavender.jpg"
+            width="1600"
+            height="900"
+            alt="زجاجات عطر شفافة بلا شعار على رخام فاتح مع خزامى وقماش بنفسجي ناعم. صورة توضيحية وليست تصويراً رسمياً لمنتج"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <div class="hero-shade" aria-hidden="true"></div>
+          <div class="container hero-copy">
+            <p class="eyebrow">عالم من الروائح الاستثنائية</p>
+            <h1 id="hero-title">فخامة عطرك…<br />على مقاس ميزانيتك</h1>
+            <p class="lede">اكتشف عطورك المفضلة بأحجام مرنة، واختر الحجم الذي يناسبك.</p>
+            <div class="hero-actions">
+              <a class="btn" href="#/shop">اكتشف العطور</a>
+              <a class="btn btn-ghost" href="#sizes">تسوّق حسب الحجم</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="sizes" aria-labelledby="sizes-title">
+          <div class="container">
+            <div class="section-head">
+              <h2 id="sizes-title">حجمك، اختيارك</h2>
+              <p>اكتشف عطرك المفضل بالحجم الذي يناسب احتياجك.</p>
+            </div>
+            <div class="size-grid">
+              <a class="size-card" href="#/shop?size=20">
+                <div class="size-visual" aria-hidden="true">
+                  <svg class="bottle bottle-20" viewBox="0 0 80 140">
+                    <rect x="34" y="18" width="12" height="16" rx="1" />
+                    <rect x="30" y="34" width="20" height="8" rx="1" />
+                    <path class="outline" d="M24 46h32l4 10v48a12 12 0 0 1-12 12H32a12 12 0 0 1-12-12V56l4-10z" />
+                    <path class="liquid" d="M22 86h36v18a12 12 0 0 1-12 12H32a12 12 0 0 1-12-12V86z" />
+                  </svg>
+                </div>
+                <div class="size-body">
+                  <p class="size-label">20 مل</p>
+                  <p class="size-copy">حجم صغير للتجربة والتنقل</p>
+                  <span class="size-cta">اكتشف 20 مل</span>
+                </div>
+              </a>
+              <a class="size-card" href="#/shop?size=30">
+                <div class="size-visual" aria-hidden="true">
+                  <svg class="bottle bottle-30" viewBox="0 0 80 140">
+                    <rect x="33" y="10" width="14" height="18" rx="1" />
+                    <rect x="28" y="28" width="24" height="8" rx="1" />
+                    <path class="outline" d="M20 40h40l5 12v58a14 14 0 0 1-14 14H29a14 14 0 0 1-14-14V52l5-12z" />
+                    <path class="liquid" d="M16 78h48v32a14 14 0 0 1-14 14H29a14 14 0 0 1-14-14V78z" />
+                  </svg>
+                </div>
+                <div class="size-body">
+                  <p class="size-label">30 مل</p>
+                  <p class="size-copy">حجم عملي للاستخدام اليومي</p>
+                  <span class="size-cta">اكتشف 30 مل</span>
+                </div>
+              </a>
+              <a class="size-card" href="#/shop?size=40">
+                <div class="size-visual" aria-hidden="true">
+                  <svg class="bottle bottle-40" viewBox="0 0 80 140">
+                    <rect x="32" y="4" width="16" height="18" rx="1" />
+                    <rect x="26" y="22" width="28" height="9" rx="1" />
+                    <path class="outline" d="M16 34h48l6 12v66a16 16 0 0 1-16 16H26a16 16 0 0 1-16-16V46l6-12z" />
+                    <path class="liquid" d="M12 70h56v42a16 16 0 0 1-16 16H26a16 16 0 0 1-16-16V70z" />
+                  </svg>
+                </div>
+                <div class="size-body">
+                  <p class="size-label">40 مل</p>
+                  <p class="size-copy">حجم أكبر لعطرك المفضل</p>
+                  <span class="size-cta">اكتشف 40 مل</span>
+                </div>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="brands" aria-labelledby="brands-title">
+          <div class="container">
+            <div class="section-head">
+              <h2 id="brands-title">عطور من أشهر البراندات</h2>
+              <p>تصفح التشكيلة التجريبية لكل علامة. الروابط لا تعني شراكة أو وكالة رسمية.</p>
+            </div>
+            <div class="brand-grid">
+              <a class="brand-card" href="#/brands/gucci">
+                <span class="brand-media">
+                  <img src="assets/brand-light.jpg" width="900" height="1200" alt="صورة توضيحية محايدة لزجاجات عطر بلا شعار، لبطاقة غوتشي، وليست صورة رسمية للعلامة" loading="lazy" decoding="async" />
+                </span>
+                <span class="brand-body">
+                  <span class="brand-name" lang="en" dir="ltr">Gucci</span>
+                  <span class="brand-ar">غوتشي</span>
+                  <span class="brand-action">تصفح العطور</span>
+                </span>
+              </a>
+              <a class="brand-card" href="#/brands/dior">
+                <span class="brand-media">
+                  <img src="assets/brand-amber.jpg" width="900" height="1200" alt="صورة توضيحية محايدة لزجاجات عطر كهرمانية بلا شعار، لبطاقة ديور، وليست صورة رسمية للعلامة" loading="lazy" decoding="async" />
+                </span>
+                <span class="brand-body">
+                  <span class="brand-name" lang="en" dir="ltr">Dior</span>
+                  <span class="brand-ar">ديور</span>
+                  <span class="brand-action">تصفح العطور</span>
+                </span>
+              </a>
+              <a class="brand-card" href="#/brands/giorgio-armani">
+                <span class="brand-media">
+                  <img src="assets/brand-smoke.jpg" width="900" height="1200" alt="صورة توضيحية محايدة لزجاجة عطر داكنة بلا شعار، لبطاقة جورجيو أرماني، وليست صورة رسمية للعلامة" loading="lazy" decoding="async" />
+                </span>
+                <span class="brand-body">
+                  <span class="brand-name" lang="en" dir="ltr">Giorgio Armani</span>
+                  <span class="brand-ar">جورجيو أرماني</span>
+                  <span class="brand-action">تصفح العطور</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="featured" aria-labelledby="featured-title">
+          <div class="container">
+            <div class="section-head">
+              <h2 id="featured-title">اكتشف عطرك القادم</h2>
+              <p>اختر الحجم لترى السعر التجريبي، ثم أضف العطر إلى السلة.</p>
+              <p class="note">الأسماء للعرض. الأسعار والتوفر والوصف ليست بيانات مؤكدة.</p>
+            </div>
+            <div class="product-grid" data-featured-grid>
+              <p class="status-message">جارٍ تحميل العطور التجريبية…</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="benefits" aria-labelledby="benefits-title">
+          <div class="container">
+            <div class="section-head">
+              <h2 id="benefits-title">الفخامة أصبحت أقرب</h2>
+            </div>
+            <ul class="benefit-list">
+              <li><h3>أحجام تناسب احتياجك.</h3></li>
+              <li><h3>اكتشف روائح مختلفة.</h3></li>
+              <li><h3>تجربة شراء سهلة وواضحة.</h3></li>
+            </ul>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-shop" data-view="shop" hidden>
+        <div class="container page">
+          <header class="page-head">
+            <p class="eyebrow" id="shop-kicker">بيانات تجريبية</p>
+            <h1 id="shop-title">المتجر</h1>
+            <p id="shop-subtitle">اختر الحجم ثم أضف العطر إلى السلة. الأسعار غير مؤكدة.</p>
+          </header>
+          <div data-shop-toolbar></div>
+          <p class="status-message" data-shop-status role="status"></p>
+          <div class="product-grid" data-shop-grid></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-brands" data-view="brands" hidden>
+        <div class="container page">
+          <header class="page-head">
+            <h1 id="brands-page-title">البراندات</h1>
+            <p>ثلاث علامات ضمن البيانات التجريبية. العرض مستقل وليس شراكة رسمية.</p>
+          </header>
+          <div class="brand-grid">
+            <a class="brand-card" href="#/brands/gucci">
+              <span class="brand-media">
+                <img src="assets/brand-light.jpg" width="900" height="1200" alt="صورة توضيحية محايدة لزجاجات عطر بلا شعار، وليست صورة رسمية لغوتشي" loading="lazy" decoding="async" />
+              </span>
+              <span class="brand-body">
+                <span class="brand-name" lang="en" dir="ltr">Gucci</span>
+                <span class="brand-action">تصفح العطور</span>
+              </span>
+            </a>
+            <a class="brand-card" href="#/brands/dior">
+              <span class="brand-media">
+                <img src="assets/brand-amber.jpg" width="900" height="1200" alt="صورة توضيحية محايدة لزجاجات عطر كهرمانية بلا شعار، وليست صورة رسمية لديور" loading="lazy" decoding="async" />
+              </span>
+              <span class="brand-body">
+                <span class="brand-name" lang="en" dir="ltr">Dior</span>
+                <span class="brand-action">تصفح العطور</span>
+              </span>
+            </a>
+            <a class="brand-card" href="#/brands/giorgio-armani">
+              <span class="brand-media">
+                <img src="assets/brand-smoke.jpg" width="900" height="1200" alt="صورة توضيحية محايدة لزجاجة عطر داكنة بلا شعار، وليست صورة رسمية لأرماني" loading="lazy" decoding="async" />
+              </span>
+              <span class="brand-body">
+                <span class="brand-name" lang="en" dir="ltr">Giorgio Armani</span>
+                <span class="brand-action">تصفح العطور</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-product" data-view="product" hidden>
+        <div class="container page" data-product-page></div>
+      </section>
+
+      <section class="view" id="view-cart" data-view="cart" hidden>
+        <div class="container page cart-page">
+          <header class="page-head">
+            <h1 id="cart-title">سلة المشتريات</h1>
+            <p>راجعي منتجاتك قبل إتمام الطلب</p>
+          </header>
+          <div data-cart-page></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-checkout" data-view="checkout" hidden>
+        <div class="container page">
+          <header class="page-head">
+            <h1 id="checkout-title">إتمام الطلب</h1>
+            <p><a class="text-link" href="#/cart">العودة إلى السلة</a></p>
+          </header>
+          <div data-checkout-page></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-search" data-view="search" hidden>
+        <div class="container page">
+          <header class="page-head">
+            <h1 id="search-title">البحث</h1>
+            <p>ابحث بالاسم أو بالعلامة ضمن البيانات التجريبية.</p>
+          </header>
+          <form class="search-form" role="search" data-search-form>
+            <label class="visually-hidden" for="search-input">ابحث عن عطر أو علامة</label>
+            <div class="search-row">
+              <input id="search-input" type="search" name="q" placeholder="اسم العطر أو العلامة" dir="auto" autocomplete="off" enterkeyhint="search" />
+              <button class="btn" type="submit">بحث</button>
+            </div>
+          </form>
+          <p class="status-message" data-search-status role="status"></p>
+          <div class="product-grid" data-search-grid></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-account" data-view="account" hidden>
+        <div class="container page" data-account-page></div>
+      </section>
+
+      <section class="view" id="view-page" data-view="page" hidden>
+        <div class="container page prose" data-static-page></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="#/">وئام</a>
+          <p>ديكَنت عطور بأحجام مرنة: 20 مل، 30 مل، و40 مل. النسخة الحالية للتجربة والعرض.</p>
+          <p class="section-disclaimer">بيانات التواصل غير مضافة بعد.</p>
+        </div>
+        <div>
+          <h2 class="footer-heading">التنقل</h2>
+          <ul class="footer-links">
+            <li><a href="#/">الرئيسية</a></li>
+            <li><a href="#/shop">المتجر</a></li>
+            <li><a href="#brands">البراندات</a></li>
+            <li><a href="#sizes">الأحجام</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">العلامات</h2>
+          <ul class="footer-links">
+            <li><a href="#/brands/gucci" lang="en" dir="ltr">Gucci</a></li>
+            <li><a href="#/brands/dior" lang="en" dir="ltr">Dior</a></li>
+            <li><a href="#/brands/giorgio-armani" lang="en" dir="ltr">Giorgio Armani</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">المساعدة</h2>
+          <ul class="footer-links">
+            <li><a href="#/shipping">الشحن والإرجاع</a></li>
+            <li><a href="#/privacy">سياسة الخصوصية</a></li>
+            <li><a href="#/terms">الشروط والأحكام</a></li>
+            <li><a href="#/contact">تواصل معنا</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="container footer-legal">
+        <p>© <span id="year"></span> وئام للعطور. العلامات المعروضة للتوضيح فقط وليست شركاء رسميين.</p>
+      </div>
+    </footer>
+
+    <nav class="bottom-nav" aria-label="التنقل السفلي">
+      <a href="#/" data-nav="home">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M4 11.2 12 4.5l8 6.7V20a1 1 0 0 1-1 1h-5.2v-5.6h-3.6V21H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+        </svg>
+        <span>الرئيسية</span>
+      </a>
+      <a href="#/search" data-nav="search">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+          <path d="M16.2 16.2 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <span>البحث</span>
+      </a>
+      <a href="#/cart" data-nav="cart" data-cart-link>
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M6.5 7.5h13.2l-1.2 8a2 2 0 0 1-2 1.7H9.1a2 2 0 0 1-2-1.6L6.5 7.5Zm0 0L5.4 4.5H3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="10" cy="19.6" r="1.15" fill="currentColor" />
+            <circle cx="16.5" cy="19.6" r="1.15" fill="currentColor" />
+          </svg>
+          <span class="cart-badge" data-cart-count hidden>0</span>
+        </span>
+        <span>السلة</span>
+      </a>
+      <button type="button" id="open-catalog" data-nav="catalogs" aria-haspopup="dialog" aria-controls="catalog-sheet" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7" />
+          <rect x="13.5" y="3.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7" />
+          <rect x="3.5" y="13.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7" />
+          <rect x="13.5" y="13.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7" />
+        </svg>
+        <span>الكتالوجات</span>
+      </button>
+    </nav>
+
+    <dialog class="confirm-dialog" id="remove-confirm" aria-labelledby="remove-confirm-title">
+      <form method="dialog" class="confirm-dialog-body">
+        <h2 id="remove-confirm-title">هل أنت متأكد من حذف هذا المنتج من السلة؟</h2>
+        <div class="confirm-actions">
+          <button type="submit" class="btn" value="confirm">نعم، احذف المنتج</button>
+          <button type="submit" class="btn btn-ghost" value="cancel">إلغاء</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="catalog-sheet" id="catalog-sheet" aria-labelledby="catalog-sheet-title">
+      <div class="catalog-sheet-body">
+        <div class="catalog-sheet-head">
+          <h2 id="catalog-sheet-title">الكتالوجات</h2>
+          <button type="button" class="icon-btn" id="close-catalog" aria-label="إغلاق">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <p class="catalog-sheet-note">جميع العطور، والعلامات، والأحجام.</p>
+        <h3>التسوق</h3>
+        <ul class="catalog-links">
+          <li><a href="#/shop">جميع العطور</a></li>
+          <li><a href="#/brands">البراندات</a></li>
+        </ul>
+        <h3>البراندات</h3>
+        <ul class="catalog-links">
+          <li><a href="#/brands/gucci"><span lang="en" dir="ltr">Gucci</span></a></li>
+          <li><a href="#/brands/dior"><span lang="en" dir="ltr">Dior</span></a></li>
+          <li><a href="#/brands/giorgio-armani"><span lang="en" dir="ltr">Giorgio Armani</span></a></li>
+        </ul>
+        <h3>الأحجام</h3>
+        <ul class="catalog-links">
+          <li><a href="#/shop?size=20">20 مل</a></li>
+          <li><a href="#/shop?size=30">30 مل</a></li>
+          <li><a href="#/shop?size=40">40 مل</a></li>
+        </ul>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="script.js?v=16"></script>
+  </body>
+</html>

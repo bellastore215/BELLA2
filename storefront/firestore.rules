@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /customers/{userId} {
+      function signedInAsOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function validProfile(data) {
+        return data.keys().hasOnly(['uid', 'fullName', 'email', 'provider', 'createdAt', 'lastLoginAt'])
+          && data.uid == request.auth.uid
+          && data.fullName is string
+          && data.fullName.size() > 0
+          && data.fullName.size() <= 80
+          && data.email is string
+          && data.email == request.auth.token.email
+          && data.provider in ['password', 'google.com']
+          && data.provider == request.auth.token.firebase.sign_in_provider
+          && data.createdAt is timestamp
+          && data.lastLoginAt is timestamp;
+      }
+
+      allow get: if signedInAsOwner();
+      allow list: if false;
+      allow create: if signedInAsOwner()
+        && validProfile(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastLoginAt == request.time;
+      allow update: if signedInAsOwner()
+        && validProfile(request.resource.data)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.lastLoginAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt', 'fullName', 'email', 'provider']);
+      allow delete: if false;
+    }
+  }
+}
