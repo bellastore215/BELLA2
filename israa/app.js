@@ -1,7 +1,13 @@
 const KEY = "israa-perfume-cart";
 const catalog = window.IsraaCatalog;
 let cart = [];
-try { cart = JSON.parse(localStorage.getItem(KEY) || "[]").filter((l) => catalog.productView(l.id)); } catch { cart = []; }
+try { cart = JSON.parse(localStorage.getItem(KEY) || "[]").filter((l) => catalog.unitPrice(l.id, l.ml) != null); } catch { cart = []; }
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
 
 const money = (n) => catalog.money(n);
 const oldPrice = (n) => Math.round(Number(n) * 1.2 * 100) / 100;
@@ -31,6 +37,7 @@ function toast(message) {
 }
 function add(id, ml) {
   const p = product(id);
+  if (!p || unitPrice(id, ml) == null) return;
   const key = id + "|" + ml;
   const hit = cart.find((l) => l.key === key);
   if (hit) hit.qty += 1;
@@ -58,17 +65,17 @@ function renderHome() {
       <p class="israa">ISRAA</p>
       <p class="ar">اسراء</p>
       <h1>فخامتك تبدأ بحجمك</h1>
-      <p>عطور بصور زجاجاتها الأصلية، تعبئة ٢٠ و٣٠ و٤٠ مل، والدفع عند الاستلام.</p>
+      <p>عطور بصور زجاجاتها الأصلية، بأحجام ٣٠ و٤٠ و٥٠ مل حين يتوفر سعرها، والدفع عند الاستلام.</p>
       <p class="brands">GUCCI · DIOR · ARMANI</p>
     </section>
     <section class="grid" id="store">${catalog.allProducts().map((p) => `
       <article class="card">
-        <img src="${p.image}" alt="${p.brand} ${p.name}" />
-        <p class="brand">${p.brand}</p>
-        <h2>${p.name}</h2>
-        <p>${p.blurb}</p>
-        <div class="sizes">${Object.entries(p.sizes).map(([ml, price]) =>
-          `<button type="button" class="size" data-id="${p.id}" data-ml="${ml}">${ml} مل<br><b>${money(price)}</b> <s>${money(oldPrice(price))}</s></button>`
+        ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.brand)} ${esc(p.name)}" />` : ""}
+        <p class="brand">${esc(p.brand)}</p>
+        <h2>${esc(p.name)}</h2>
+        <p>${esc(p.blurb)}</p>
+        <div class="sizes">${Object.entries(p.prices).map(([ml, price]) =>
+          `<button type="button" class="size" data-id="${esc(p.id)}" data-ml="${esc(ml)}">${ml} مل<br><b>${money(price)}</b> <s>${money(oldPrice(price))}</s></button>`
         ).join("")}</div>
       </article>`).join("")}</section>
     <section class="trust">
@@ -184,6 +191,8 @@ document.getElementById("drawer").onclick = (e) => { if (e.target.id === "drawer
 save();
 renderHome();
 document.addEventListener("israa-prices", () => {
+  cart = cart.filter((line) => catalog.unitPrice(line.id, line.ml) != null);
+  save();
   renderHome();
   if (!document.getElementById("drawer").hidden) renderCart();
 });

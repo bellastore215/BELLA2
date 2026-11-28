@@ -1,10 +1,11 @@
-import { auth, db } from "./firebase-client.js";
+import { auth, db, storage } from "./firebase-client.js";
 import {
   onAuthStateChanged, signInWithEmailAndPassword, signOut
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
   collection, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getDownloadURL, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
 
 const catalog = window.IsraaCatalog;
 const gate = document.getElementById("gate");
@@ -34,6 +35,7 @@ let ordersReady = false;
 let customersReady = false;
 let stopOrders = null;
 let stopCustomers = null;
+let stopProducts = null;
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -150,17 +152,47 @@ function renderOrders() {
     <div id="order-results">${orderCards(true)}</div>`;
 }
 
+function productPrices(item) {
+  const prices = {};
+  for (const ml of catalog.SIZES) {
+    if (item.prices[ml] != null) prices[String(ml)] = item.prices[ml];
+  }
+  return prices;
+}
+
+function productEditor(item) {
+  const existing = Boolean(item);
+  const id = existing ? item.id : "";
+  return `<form class="card order product-form" data-product="${esc(id)}" data-new="${existing ? "0" : "1"}">
+    ${existing ? `<p class="muted">المعرّف ${esc(id)} ثابت حتى تبقى الطلبات القديمة مرتبطة به.</p>` : `<label>معرّف لاتيني<input name="id" required pattern="[a-z0-9-]{2,40}" placeholder="rose-oud" /></label>`}
+    <label>الاسم<input name="name" required maxlength="80" value="${esc(item?.name || "")}" /></label>
+    <label>الماركة<input name="brand" required maxlength="80" value="${esc(item?.brand || "")}" /></label>
+    <label>الوصف<textarea name="blurb" required maxlength="400">${esc(item?.blurb || "")}</textarea></label>
+    ${item?.image ? `<img class="preview" src="${esc(item.image)}" alt="" />` : ""}
+    <label>صورة المنتج<input name="image" type="file" accept="image/*" /></label>
+    ${catalog.SIZES.map((ml) => `<label>${ml} ml<input name="price-${ml}" type="number" min="1" max="9999" step="1" value="${item?.prices?.[ml] ?? ""}" /></label>`).join("")}
+    <label class="check"><input name="active" type="checkbox" ${!item || item.active ? "checked" : ""} /> متاح للطلب</label>
+    <p class="form-note" role="status"></p>
+    <div class="row-actions">
+      <button class="primary" type="submit">${existing ? "حفظ التعديل" : "إضافة العطر"}</button>
+      ${existing && !item.deleted ? `<button type="button" data-hide="${esc(id)}">${item.active ? "إيقاف التوفر" : "إظهار في المتجر"}</button>` : ""}
+      ${existing && !item.deleted ? `<button type="button" data-delete="${esc(id)}">حذف آمن</button>` : ""}
+      ${existing && item.deleted ? `<button type="button" data-restore="${esc(id)}">استعادة</button>` : ""}
+    </div>
+  </form>`;
+}
+
 function renderProducts() {
-  const products = catalog.allProducts();
-  return `<p class="muted">الأسعار المعروضة هي أسعار الكتالوج الموثوقة. حفظها ينشرها في Firestore، وبعدها ترفض القواعد أي طلب بسعر مختلف.</p>
-    <form id="catalog-form" class="stack">${products.map((item) => `
-      <article class="card order">
-        <b>${esc(item.brand)} · ${esc(item.name)}</b>
-        ${[20, 30, 40].map((ml) => `<label>${ml} مل<input name="${item.id}-${ml}" type="number" min="1" max="9999" step="1" value="${item.sizes[ml]}" required /></label>`).join("")}
-      </article>`).join("")}
-      <p id="catalog-status" role="status"></p>
-      <button class="primary" type="submit">حفظ أسعار الكتالوج</button>
-    </form>`;
+  const items = catalog.adminProducts();
+  const visible = items.filter((item) => !item.deleted);
+  const deleted = items.filter((item) => item.deleted);
+  return `<p class="muted">الأحجام ٣٠ و٤٠ و٥٠ مل، ولكل حجم سعره. أسعار ٣٠ و٤٠ الحالية هي أسعار المتجر الأصلية. حجم ٥٠ مل يبقى فارغاً حتى تحددي سعره، ولا يُستخدم سعر المثال. لا يوجد تتبع كميات؛ الإتاحة إظهار أو إخفاء. الحذف يخفي المنتج ويبقي معرّفه حتى لا تنقطع الطلبات القديمة.</p>
+    <h2>عطر جديد</h2>
+    ${productEditor(null)}
+    <h2>العطور الحالية</h2>
+    <div class="stack">${visible.map((item) => productEditor(item)).join("")}</div>
+    <h2>المحذوفة</h2>
+    ${deleted.length ? `<div class="stack">${deleted.map((item) => productEditor(item)).join("")}</div>` : `<p class="card order">لا توجد عطور محذوفة.</p>`}`;
 }
 
 function renderCustomers() {
@@ -239,32 +271,108 @@ function bind() {
     paintOrders();
   };
   bindStatusButtons();
-  const form = document.getElementById("catalog-form");
-  if (form) form.onsubmit = async (event) => {
-    event.preventDefault();
-    const note = document.getElementById("catalog-status");
-    const products = {};
-    for (const item of catalog.allProducts()) {
-      products[item.id] = {
-        name: item.name,
-        brand: item.brand,
-        prices: {
-          "20": Number(form.elements[`${item.id}-20`].value),
-          "30": Number(form.elements[`${item.id}-30`].value),
-          "40": Number(form.elements[`${item.id}-40`].value)
-        }
-      };
+  content.querySelectorAll(".product-form").forEach((form) => {
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      await saveProductForm(form);
+    };
+  });
+  content.querySelectorAll("[data-hide]").forEach((button) => {
+    button.onclick = () => changeAvailability(button.dataset.hide, "hide");
+  });
+  content.querySelectorAll("[data-delete]").forEach((button) => {
+    button.onclick = () => changeAvailability(button.dataset.delete, "delete");
+  });
+  content.querySelectorAll("[data-restore]").forEach((button) => {
+    button.onclick = () => changeAvailability(button.dataset.restore, "restore");
+  });
+}
+
+function productById(id) {
+  return catalog.adminProducts().find((item) => item.id === id) || null;
+}
+
+async function uploadProductImage(id, file) {
+  if (!file.type.startsWith("image/")) throw new Error("الملف يجب أن يكون صورة.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("الصورة أكبر من 5 ميغابايت.");
+  const safeName = file.name.replace(/[^a-zA-Z0-9.]+/g, "-");
+  const storageRef = ref(storage, `products/${id}/${Date.now()}-${safeName}`);
+  await uploadBytes(storageRef, file, { contentType: file.type });
+  return getDownloadURL(storageRef);
+}
+
+async function writeProduct(data) {
+  await setDoc(doc(db, "products", data.id), { ...data, updatedAt: serverTimestamp() });
+}
+
+async function saveProductForm(form) {
+  const note = form.querySelector(".form-note");
+  const creating = form.dataset.new === "1";
+  const id = creating ? form.id.value.trim() : form.dataset.product;
+  const prices = {};
+  for (const ml of catalog.SIZES) {
+    const raw = form.elements[`price-${ml}`].value.trim();
+    if (!raw) continue;
+    const price = Number(raw);
+    if (!Number.isInteger(price) || price < 1 || price > 9999) {
+      note.textContent = `سعر ${ml} مل يجب أن يكون رقماً صحيحاً.`;
+      note.className = "form-note bad";
+      return;
     }
-    try {
-      await setDoc(doc(db, "catalog", "store"), { products, updatedAt: serverTimestamp() });
-      catalog.setOverlay(products);
-      note.textContent = "حُفظت الأسعار في Firestore.";
-      note.className = "ok";
-    } catch (error) {
-      note.textContent = "تعذر حفظ الكتالوج. الحفظ مسموح للمدير فقط.";
-      note.className = "bad";
-    }
-  };
+    prices[String(ml)] = price;
+  }
+  if (!Object.keys(prices).length) {
+    note.textContent = "أدخلي سعراً لحجم واحد على الأقل.";
+    note.className = "form-note bad";
+    return;
+  }
+  note.textContent = "جاري الحفظ…";
+  note.className = "form-note";
+  try {
+    const current = productById(id);
+    let image = current?.image || "";
+    const file = form.image.files[0];
+    if (file) image = await uploadProductImage(id, file);
+    await writeProduct({
+      id,
+      brand: form.brand.value.trim(),
+      name: form.name.value.trim(),
+      blurb: form.blurb.value.trim(),
+      image,
+      active: form.active.checked,
+      deleted: false,
+      prices
+    });
+    note.textContent = "حُفظ المنتج في Firestore.";
+    note.className = "form-note ok";
+  } catch (error) {
+    note.textContent = error && error.message && !String(error.message).includes("Firebase")
+      ? error.message
+      : "تعذر حفظ المنتج. الحفظ والصور للمدير فقط.";
+    note.className = "form-note bad";
+  }
+}
+
+async function changeAvailability(id, action) {
+  const item = productById(id);
+  if (!item) return;
+  if (action === "delete" && !confirm("سيختفي " + item.name + " من المتجر، ويبقى معرّفه محفوظاً للطلبات القديمة. هل تريدين المتابعة؟")) return;
+  const active = action === "restore" ? true : action === "hide" ? !item.active : false;
+  const deleted = action === "delete";
+  try {
+    await writeProduct({
+      id: item.id,
+      brand: item.brand,
+      name: item.name,
+      blurb: item.blurb,
+      image: item.image || "",
+      active: action === "delete" ? false : active,
+      deleted,
+      prices: productPrices(item)
+    });
+  } catch (error) {
+    alert("تعذر تحديث توفر المنتج.");
+  }
 }
 
 document.querySelectorAll(".side nav button").forEach((button) => {
@@ -280,6 +388,7 @@ document.getElementById("sign-out").onclick = () => signOut(auth);
 function listen() {
   if (stopOrders) stopOrders();
   if (stopCustomers) stopCustomers();
+  if (stopProducts) stopProducts();
   ordersReady = false;
   customersReady = false;
   ordersError = "";
@@ -305,15 +414,18 @@ function listen() {
     customersError = "تعذر قراءة الزبائن.";
     if (section === "customers") render();
   });
-  getDoc(doc(db, "catalog", "store")).then((snap) => {
-    if (snap.exists() && snap.data().products) catalog.setOverlay(snap.data().products);
-  }).catch(() => {});
+  stopProducts = onSnapshot(collection(db, "products"), (snap) => {
+    catalog.setProducts(snap.docs.map((item) => ({ id: item.id, ...item.data() })));
+    const editing = content.contains(document.activeElement) && document.activeElement.closest(".product-form");
+    if (section === "products" && !editing) render();
+  }, () => {});
 }
 
 async function enter(user) {
   if (!user) {
     if (stopOrders) stopOrders();
     if (stopCustomers) stopCustomers();
+    if (stopProducts) stopProducts();
     showGate("");
     return;
   }

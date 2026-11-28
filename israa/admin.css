@@ -10,7 +10,10 @@ a { color: var(--pink); }
 h1 { margin: 0; font-size: 1.6rem; }
 .muted { color: #8a4d68; }
 label { display: grid; gap: 0.3rem; font-weight: 700; }
-input, select { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem 0.7rem; }
+input, select, textarea { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem 0.7rem; width: 100%; }
+textarea { min-height: 88px; }
+.preview { width: 72px; height: 96px; object-fit: contain; background: white; border-radius: 12px; }
+.check { display: flex; align-items: center; gap: 0.4rem; }
 .primary, .quiet, .side button { min-height: 44px; border-radius: 12px; border: 0; font-weight: 800; }
 .primary { background: var(--pink); color: white; }
 .quiet { background: white; color: var(--ink); border: 1px solid var(--line); }

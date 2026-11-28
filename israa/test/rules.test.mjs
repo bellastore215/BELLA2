@@ -15,10 +15,10 @@ function order(uid = null, patch = {}) {
     city: "رام الله",
     customerAddress: "شارع الإرسال",
     payment: "cod",
-    lines: [{ id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", ml: 20, qty: 1, unitPrice: 96 }],
-    goodsTotal: 96,
+    lines: [{ id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", ml: 30, qty: 1, unitPrice: 138 }],
+    goodsTotal: 138,
     deliveryFee: 20,
-    total: 116,
+    total: 158,
     status: "pending",
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -57,12 +57,18 @@ await assertFails(getDoc(doc(customer, "customers", "customer-2")));
 
 const guestOrder = await assertSucceeds(addDoc(collection(guest, "orders"), order(null)));
 await assertFails(addDoc(collection(guest, "orders"), order(null, {
-  lines: [{ id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", ml: 20, qty: 1, unitPrice: 1 }],
+  lines: [{ id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", ml: 30, qty: 1, unitPrice: 1 }],
   goodsTotal: 1,
   deliveryFee: 20,
   total: 21
 })));
-await assertFails(addDoc(collection(guest, "orders"), order(null, { city: "غزة", deliveryFee: 0, total: 96 })));
+await assertFails(addDoc(collection(guest, "orders"), order(null, {
+  lines: [{ id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", ml: 20, qty: 1, unitPrice: 96 }],
+  goodsTotal: 96,
+  deliveryFee: 20,
+  total: 116
+})));
+await assertFails(addDoc(collection(guest, "orders"), order(null, { city: "غزة", deliveryFee: 0, total: 138 })));
 
 const own = await assertSucceeds(addDoc(collection(customer, "orders"), order("customer-1")));
 await assertFails(getDoc(doc(other, "orders", own.id)));
@@ -78,34 +84,46 @@ await assertFails(getDoc(doc(guest, "orders", guestOrder.id)));
 
 const heavy = order("customer-1", {
   lines: [
-    { id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", ml: 20, qty: 1, unitPrice: 96 },
+    { id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", ml: 30, qty: 1, unitPrice: 138 },
     { id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", ml: 40, qty: 1, unitPrice: 176 }
   ],
-  goodsTotal: 272,
+  goodsTotal: 314,
   deliveryFee: 0,
-  total: 272
+  total: 314
 });
 await assertSucceeds(addDoc(collection(customer, "orders"), heavy));
 
 await testEnv.withSecurityRulesDisabled(async (context) => {
-  await setDoc(doc(context.firestore(), "catalog", "store"), {
-    products: {
-      "miss-dior": { brand: "Dior", name: "Miss Dior Chérie", prices: { "20": 90, "30": 130, "40": 170 } },
-      diamonds: { brand: "Emporio Armani", name: "Diamonds", prices: { "20": 80, "30": 110, "40": 140 } },
-      acqua: { brand: "Giorgio Armani", name: "Acqua di Giò", prices: { "20": 70, "30": 100, "40": 130 } },
-      "gucci-no3": { brand: "Gucci", name: "N°3", prices: { "20": 120, "30": 170, "40": 220 } }
-    }
+  await setDoc(doc(context.firestore(), "products", "miss-dior"), {
+    id: "miss-dior",
+    brand: "Dior",
+    name: "Miss Dior Chérie",
+    blurb: "ورد",
+    image: "assets/miss-dior.jpg",
+    active: true,
+    deleted: false,
+    prices: { "30": 130, "40": 170 }
   });
 });
 
 await assertFails(addDoc(collection(customer, "orders"), order("customer-1")));
 await assertSucceeds(addDoc(collection(customer, "orders"), order("customer-1", {
-  lines: [{ id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", ml: 20, qty: 1, unitPrice: 90 }],
-  goodsTotal: 90,
+  lines: [{ id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", ml: 30, qty: 1, unitPrice: 130 }],
+  goodsTotal: 130,
   deliveryFee: 20,
-  total: 110
+  total: 150
 })));
-await assertFails(setDoc(doc(customer, "catalog", "store"), { products: {}, updatedAt: serverTimestamp() }));
+await assertFails(setDoc(doc(customer, "products", "rose"), {
+  id: "rose",
+  brand: "Israa",
+  name: "Rose",
+  blurb: "ورد",
+  image: "",
+  active: true,
+  deleted: false,
+  prices: { "50": 120 },
+  updatedAt: serverTimestamp()
+}));
 
 await testEnv.cleanup();
 console.log("rules ok");

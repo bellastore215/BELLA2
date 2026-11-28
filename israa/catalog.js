@@ -1,9 +1,10 @@
 (function () {
-  const PRODUCTS = [
-    { id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", image: "assets/miss-dior.jpg", blurb: "ورد ناعم ولمسة فواكه، هدية أنيقة للمساء.", sizes: { 20: 96, 30: 138, 40: 176 } },
-    { id: "diamonds", brand: "Emporio Armani", name: "Diamonds", image: "assets/armani-diamonds.jpg", blurb: "زجاجة ماسية شفافة بمسك نظيف ولمعة خفيفة.", sizes: { 20: 84, 30: 118, 40: 152 } },
-    { id: "acqua", brand: "Giorgio Armani", name: "Acqua di Giò", image: "assets/acqua.jpg", blurb: "نسيم بحري منعش، والاسم ظاهر على الزجاجتين.", sizes: { 20: 78, 30: 112, 40: 146 } },
-    { id: "gucci-no3", brand: "Gucci", name: "N°3", image: "assets/gucci-no3.jpg", blurb: "زجاجة غوتشي الكلاسيكية، دفء خشبي وحضور هادئ.", sizes: { 20: 124, 30: 176, 40: 228 } }
+  const SIZES = [30, 40, 50];
+  const BUILTIN = [
+    { id: "miss-dior", brand: "Dior", name: "Miss Dior Chérie", image: "assets/miss-dior.jpg", blurb: "ورد ناعم ولمسة فواكه، هدية أنيقة للمساء.", prices: { 30: 138, 40: 176 } },
+    { id: "diamonds", brand: "Emporio Armani", name: "Diamonds", image: "assets/armani-diamonds.jpg", blurb: "زجاجة ماسية شفافة بمسك نظيف ولمعة خفيفة.", prices: { 30: 118, 40: 152 } },
+    { id: "acqua", brand: "Giorgio Armani", name: "Acqua di Giò", image: "assets/acqua.jpg", blurb: "نسيم بحري منعش، والاسم ظاهر على الزجاجتين.", prices: { 30: 112, 40: 146 } },
+    { id: "gucci-no3", brand: "Gucci", name: "N°3", image: "assets/gucci-no3.jpg", blurb: "زجاجة غوتشي الكلاسيكية، دفء خشبي وحضور هادئ.", prices: { 30: 176, 40: 228 } }
   ];
   const STATUS_FLOW = ["pending", "confirmed", "preparing", "out_for_delivery", "delivered"];
   const STATUS_LABEL = {
@@ -14,33 +15,55 @@
     delivered: "Delivered · تم التسليم",
     cancelled: "Cancelled · ملغى"
   };
-  let overlay = null;
+  let records = null;
 
-  function base(id) {
-    return PRODUCTS.find((item) => item.id === id) || null;
+  function priced(source) {
+    const prices = {};
+    const raw = source && (source.prices || source.sizes) || {};
+    for (const ml of SIZES) {
+      const value = raw[ml] ?? raw[String(ml)];
+      const number = Number(value);
+      if (value != null && value !== "" && Number.isInteger(number) && number > 0) prices[ml] = number;
+    }
+    return prices;
   }
 
-  function unitPrice(id, ml) {
-    const key = String(ml);
-    if (overlay && overlay[id] && overlay[id].prices && overlay[id].prices[key] != null) {
-      return Number(overlay[id].prices[key]);
+  function normalize(item) {
+    return {
+      id: item.id,
+      brand: item.brand || "",
+      name: item.name || "",
+      blurb: item.blurb || "",
+      image: item.image || "",
+      active: item.active !== false,
+      deleted: item.deleted === true,
+      prices: priced(item)
+    };
+  }
+
+  function adminProducts() {
+    const map = new Map(BUILTIN.map((item) => [item.id, normalize(item)]));
+    for (const item of records || []) {
+      const previous = map.get(item.id);
+      map.set(item.id, normalize({ ...(previous || {}), ...item, id: item.id }));
     }
-    const item = base(id);
-    return item ? item.sizes[Number(ml)] : null;
+    const known = BUILTIN.map((item) => map.get(item.id)).filter(Boolean);
+    const added = [...map.values()].filter((item) => !BUILTIN.some((base) => base.id === item.id));
+    return [...known, ...added];
+  }
+
+  function sellable() {
+    return adminProducts().filter((item) => item.active && !item.deleted && Object.keys(item.prices).length);
   }
 
   function productView(id) {
-    const item = base(id);
-    if (!item) return null;
-    const over = overlay && overlay[id];
-    return {
-      id,
-      brand: over && over.brand ? over.brand : item.brand,
-      name: over && over.name ? over.name : item.name,
-      image: item.image,
-      blurb: item.blurb,
-      sizes: { 20: unitPrice(id, 20), 30: unitPrice(id, 30), 40: unitPrice(id, 40) }
-    };
+    return sellable().find((item) => item.id === id) || null;
+  }
+
+  function unitPrice(id, ml) {
+    const item = productView(id);
+    if (!item || item.prices[Number(ml)] == null) return null;
+    return item.prices[Number(ml)];
   }
 
   function deliveryFee(city, goods) {
@@ -103,24 +126,22 @@
     return new Intl.DateTimeFormat("ar", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jerusalem" }).format(date);
   }
 
-  function money(value) {
-    return "₪" + Number(value).toFixed(2);
-  }
-
   window.IsraaCatalog = {
     FREE_FROM: 250,
+    SIZES,
     STATUS_FLOW,
     STATUS_LABEL,
-    allProducts: () => PRODUCTS.map((item) => productView(item.id)),
+    allProducts: sellable,
+    adminProducts,
     productView,
     unitPrice,
     deliveryFee,
     nextStatuses,
     buildOrder,
     formatWhen,
-    money,
-    setOverlay(products) {
-      overlay = products || null;
+    money: (value) => "₪" + Number(value).toFixed(2),
+    setProducts(products) {
+      records = Array.isArray(products) ? products : [];
       document.dispatchEvent(new CustomEvent("israa-prices"));
     }
   };

@@ -1,6 +1,6 @@
 import { auth, db } from "./firebase-client.js";
 import {
-  addDoc, collection, doc, getDoc, onSnapshot, query, serverTimestamp, where
+  addDoc, collection, onSnapshot, query, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const money = (value) => window.IsraaCatalog.money(value);
@@ -41,13 +41,12 @@ function watchMine(uid) {
   });
 }
 
-async function refreshCatalog() {
-  try {
-    const snap = await getDoc(doc(db, "catalog", "store"));
-    if (snap.exists() && snap.data().products) window.IsraaCatalog.setOverlay(snap.data().products);
-  } catch (error) {
+function watchProducts() {
+  onSnapshot(collection(db, "products"), (snap) => {
+    window.IsraaCatalog.setProducts(snap.docs.map((item) => ({ id: item.id, ...item.data() })));
+  }, (error) => {
     console.warn(error);
-  }
+  });
 }
 
 async function place(form, lines) {
@@ -61,7 +60,7 @@ async function place(form, lines) {
   return ref.id;
 }
 
-window.IsraaOrders = { place, refreshCatalog };
+window.IsraaOrders = { place, watchProducts };
 document.addEventListener("israa-auth", (event) => {
   const user = event.detail;
   if (!user) {
@@ -72,4 +71,4 @@ document.addEventListener("israa-auth", (event) => {
   watchMine(user.uid);
 });
 if (auth.currentUser) watchMine(auth.currentUser.uid);
-refreshCatalog();
+watchProducts();

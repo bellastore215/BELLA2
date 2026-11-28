@@ -9,30 +9,30 @@ service cloud.firestore {
       return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    function catalogPath() {
-      return /databases/$(database)/documents/catalog/store;
+    function productPath(id) {
+      return /databases/$(database)/documents/products/$(id);
     }
 
-    function catalogData() {
-      return exists(catalogPath()) ? get(catalogPath()).data : null;
+    function productDoc(id) {
+      return exists(productPath(id)) ? get(productPath(id)).data : null;
     }
 
-    function hasCatalogProduct(id) {
-      let cat = catalogData();
-      return cat != null && cat.keys().hasAll(["products"]) && cat.products.keys().hasAll([id]);
+    function knownFallback(id) {
+      return id == "miss-dior" || id == "diamonds" || id == "acqua" || id == "gucci-no3";
+    }
+
+    function available(id) {
+      let data = productDoc(id);
+      return data != null ? (data.active == true && data.deleted != true) : knownFallback(id);
     }
 
     function fallbackPrice(id, ml) {
-      return id == "miss-dior" && ml == 20 ? 96
-        : id == "miss-dior" && ml == 30 ? 138
+      return id == "miss-dior" && ml == 30 ? 138
         : id == "miss-dior" && ml == 40 ? 176
-        : id == "diamonds" && ml == 20 ? 84
         : id == "diamonds" && ml == 30 ? 118
         : id == "diamonds" && ml == 40 ? 152
-        : id == "acqua" && ml == 20 ? 78
         : id == "acqua" && ml == 30 ? 112
         : id == "acqua" && ml == 40 ? 146
-        : id == "gucci-no3" && ml == 20 ? 124
         : id == "gucci-no3" && ml == 30 ? 176
         : id == "gucci-no3" && ml == 40 ? 228
         : -1;
@@ -55,21 +55,25 @@ service cloud.firestore {
     }
 
     function trustedPrice(id, ml) {
-      return hasCatalogProduct(id) ? catalogData().products[id].prices[string(ml)] : fallbackPrice(id, ml);
+      let data = productDoc(id);
+      return data != null ? data.prices[string(ml)] : fallbackPrice(id, ml);
     }
 
     function trustedName(id) {
-      return hasCatalogProduct(id) ? catalogData().products[id].name : fallbackName(id);
+      let data = productDoc(id);
+      return data != null ? data.name : fallbackName(id);
     }
 
     function trustedBrand(id) {
-      return hasCatalogProduct(id) ? catalogData().products[id].brand : fallbackBrand(id);
+      let data = productDoc(id);
+      return data != null ? data.brand : fallbackBrand(id);
     }
 
     function lineOk(line) {
       return line.keys().hasOnly(["id", "brand", "name", "ml", "qty", "unitPrice"])
         && line.id is string
-        && line.ml in [20, 30, 40]
+        && line.ml in [30, 40, 50]
+        && available(line.id)
         && line.qty is int
         && line.qty >= 1
         && line.qty <= 9
@@ -173,14 +177,28 @@ service cloud.firestore {
       return value is int && value > 0 && value < 10000;
     }
 
-    function catalogItemOk(item) {
-      return item.keys().hasOnly(["name", "brand", "prices"])
-        && textOk(item.name, 1, 80)
-        && textOk(item.brand, 1, 80)
-        && item.prices.keys().hasOnly(["20", "30", "40"])
-        && priceOk(item.prices["20"])
-        && priceOk(item.prices["30"])
-        && priceOk(item.prices["40"]);
+    function sizePriceOk(prices, key) {
+      return !(key in prices) || priceOk(prices[key]);
+    }
+
+    function productOk(id) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(["id", "brand", "name", "blurb", "image", "active", "deleted", "prices", "updatedAt"])
+        && data.id == id
+        && id.matches("^[a-z0-9-]{2,40}$")
+        && textOk(data.name, 1, 80)
+        && textOk(data.brand, 1, 80)
+        && textOk(data.blurb, 1, 400)
+        && data.image is string
+        && data.image.size() <= 1000
+        && data.active is bool
+        && data.deleted is bool
+        && data.updatedAt == request.time
+        && data.prices.keys().hasOnly(["30", "40", "50"])
+        && data.prices.keys().size() >= 1
+        && sizePriceOk(data.prices, "30")
+        && sizePriceOk(data.prices, "40")
+        && sizePriceOk(data.prices, "50");
     }
 
     match /admins/{uid} {
@@ -211,16 +229,9 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    match /catalog/store {
+    match /products/{id} {
       allow read: if true;
-      allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(["products", "updatedAt"])
-        && request.resource.data.updatedAt == request.time
-        && request.resource.data.products.keys().hasOnly(["miss-dior", "diamonds", "acqua", "gucci-no3"])
-        && catalogItemOk(request.resource.data.products["miss-dior"])
-        && catalogItemOk(request.resource.data.products["diamonds"])
-        && catalogItemOk(request.resource.data.products["acqua"])
-        && catalogItemOk(request.resource.data.products["gucci-no3"]);
+      allow create, update: if isAdmin() && productOk(id);
       allow delete: if false;
     }
 
