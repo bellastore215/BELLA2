@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>لوحة التحكم — أثير</title>
+  <meta name="description" content="لوحة إدارة متجر أثير للعطور">
+  <meta name="theme-color" content="#FFF9F5">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./admin.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#admin-main">تخطي إلى المحتوى</a>
+
+  <div id="admin-app">
+    <section id="view-login" class="login-view" hidden>
+      <div class="login-card">
+        <p class="brand-mark">
+          <svg class="wordmark-mark" viewBox="0 0 16 28" aria-hidden="true" focusable="false">
+            <rect x="4" y="0" width="8" height="6" rx="1" fill="#C98991"/>
+            <rect x="1" y="8" width="14" height="18" rx="3" fill="none" stroke="#443536" stroke-width="1.4"/>
+          </svg>
+          أثير
+        </p>
+        <h1>لوحة التحكم</h1>
+        <p class="lede">دخول المشرفين فقط. حسابات العملاء لا تملك صلاحية الوصول.</p>
+        <form id="admin-login-form" novalidate>
+          <div class="field">
+            <label for="admin-email">البريد الإلكتروني</label>
+            <input id="admin-email" name="email" type="email" autocomplete="username" dir="ltr" required>
+          </div>
+          <div class="field">
+            <label for="admin-password">كلمة المرور</label>
+            <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <p id="login-status" class="status" role="status"></p>
+          <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+        </form>
+        <p class="hint">
+          لأول مشرف: أنشئ المستخدم في Authentication ثم أضف مستند
+          <code dir="ltr">admins/{uid}</code>
+          يدوياً من Firebase Console. لا يمكن لأي مستخدم ترقية نفسه.
+        </p>
+        <p class="hint"><a href="../">العودة إلى المتجر</a></p>
+      </div>
+    </section>
+
+    <div id="view-shell" class="shell" hidden>
+      <aside class="sidebar" id="sidebar" aria-label="قائمة الإدارة">
+        <div class="sidebar-brand">
+          <span class="brand-mark">أثير</span>
+          <span class="brand-sub">لوحة الإدارة</span>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#/" data-nav="overview">نظرة عامة</a>
+          <a href="#/orders" data-nav="orders">إدارة الطلبات</a>
+          <a href="#/products" data-nav="products">إدارة المنتجات</a>
+          <a href="#/customers" data-nav="customers">العملاء</a>
+          <a href="#/reports" data-nav="reports">تقارير المبيعات</a>
+        </nav>
+        <div class="sidebar-foot">
+          <p id="admin-user-label" class="admin-user" dir="ltr"></p>
+          <button type="button" class="btn btn-ghost" id="admin-sign-out">تسجيل الخروج</button>
+          <a class="store-link" href="../">عرض المتجر</a>
+        </div>
+      </aside>
+
+      <div class="shell-main">
+        <header class="topbar">
+          <button type="button" class="btn btn-ghost menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar">
+            القائمة
+          </button>
+          <div class="topbar-titles">
+            <h1 id="page-title">نظرة عامة</h1>
+            <p id="page-subtitle" class="page-subtitle"></p>
+          </div>
+        </header>
+        <main id="admin-main" class="content" tabindex="-1"></main>
+      </div>
+    </div>
+  </div>
+
+  <div id="sidebar-backdrop" class="backdrop" hidden></div>
+
+  <dialog id="confirm-dialog">
+    <form method="dialog" class="dialog-card">
+      <h2 id="confirm-title">تأكيد</h2>
+      <p id="confirm-body"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn btn-ghost">إلغاء</button>
+        <button value="confirm" class="btn btn-primary">تأكيد</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-config.js?v=1"></script>
+  <script src="../js/auth.js?v=1"></script>
+  <script src="../js/pricing.js?v=9"></script>
+  <script src="../js/data.js?v=26"></script>
+  <script src="../js/orders.js?v=1"></script>
+  <script src="./admin.js?v=1"></script>
+</body>
+</html>

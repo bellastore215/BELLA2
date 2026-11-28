@@ -1,0 +1,20 @@
+{
+  "name": "أثير — عطور بحجمك",
+  "short_name": "أثير",
+  "description": "عطور المصممين بأحجام 20 و30 و40 مل",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#FFF9F5",
+  "theme_color": "#FFF9F5",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
