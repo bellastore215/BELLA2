@@ -35,8 +35,15 @@ input, select { min-height: 44px; border: 1px solid var(--line); border-radius: 
 .orders { display: grid; gap: 0.7rem; }
 .order { padding: 0.9rem; display: grid; gap: 0.35rem; }
 .badge { display: inline-block; border-radius: 999px; padding: 0.15rem 0.6rem; background: #ffe4f2; font-size: 0.78rem; font-weight: 800; }
-.badge.cancelled { background: #f8d7df; }
+.badge.pending { background: #fff3c4; }
+.badge.confirmed { background: #d9e8ff; }
+.badge.preparing { background: #ffe4f2; }
+.badge.out_for_delivery { background: #f3e4ff; }
 .badge.delivered { background: #d9f5e5; }
+.badge.cancelled { background: #f8d7df; }
+.order-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem 1rem; margin: 0.7rem 0 0; }
+.order-fields dt { color: #8a4d68; font-size: 0.75rem; }
+.order-fields dd { margin: 0.1rem 0 0; font-weight: 700; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 table { width: 100%; border-collapse: collapse; background: white; border-radius: 16px; overflow: hidden; }
 th, td { padding: 0.6rem; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
@@ -50,5 +57,5 @@ th, td { padding: 0.6rem; border-bottom: 1px solid var(--line); text-align: righ
   #menu { display: inline-flex; }
 }
 @media (max-width: 560px) {
-  .stats { grid-template-columns: 1fr; }
+  .stats, .order-fields { grid-template-columns: 1fr; }
 }

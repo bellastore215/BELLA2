@@ -37,6 +37,12 @@ td img { object-fit: contain; background: white; }
 .order-list { display: grid; gap: 0.5rem; }
 .order-card { background: white; border: 2px solid #ffb3d4; border-radius: 12px; padding: 0.7rem; }
 .badge { display: inline-block; border-radius: 999px; padding: 0.15rem 0.55rem; background: #ffe4f2; font-size: 0.78rem; }
+.badge.pending { background: #fff3c4; }
+.badge.confirmed { background: #d9e8ff; }
+.badge.preparing { background: #ffe4f2; }
+.badge.out_for_delivery { background: #f3e4ff; }
+.badge.delivered { background: #d9f5e5; }
+.badge.cancelled { background: #f8d7df; }
 .site a { color: inherit; }
 input { min-height: 44px; width: 100%; border: 2px solid #ffb3d4; border-radius: 12px; padding: 0.4rem 0.6rem; }
 .total { font-size: 1.4rem; font-weight: 800; }

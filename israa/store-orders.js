@@ -21,7 +21,7 @@ function renderMine(orders) {
   }
   host.innerHTML = `<div class="order-list">${orders.map((order) => `
     <article class="order-card">
-      <p><b>${escapeHtml(order.id)}</b> · <span class="badge">${escapeHtml(window.IsraaCatalog.STATUS_LABEL[order.status] || order.status)}</span></p>
+      <p><b>${escapeHtml(order.id)}</b> · <span class="badge ${escapeHtml(order.status)}">${escapeHtml(window.IsraaCatalog.STATUS_LABEL[order.status] || order.status)}</span></p>
       <p>${order.lines.map((line) => `${escapeHtml(line.name)} · ${line.ml} مل × ${line.qty}`).join("<br>")}</p>
       <p>الإجمالي ${money(order.total)} · الدفع عند الاستلام</p>
       <p>التاريخ: ${escapeHtml(window.IsraaCatalog.formatWhen(order.createdAt))}</p>

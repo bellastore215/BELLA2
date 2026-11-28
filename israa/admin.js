@@ -24,6 +24,8 @@ const titles = {
   reports: "تقارير المبيعات"
 };
 let section = "overview";
+let orderFilter = "all";
+let orderQuery = "";
 let orders = [];
 let customers = [];
 let ordersError = "";
@@ -68,22 +70,53 @@ function recent() {
   return [...orders].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 5);
 }
 
+function field(label, value) {
+  return `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+}
+
 function orderCard(order, withActions) {
+  const lines = order.lines || [];
+  const names = lines.length ? lines.map((line) => esc(line.name)).join("<br>") : "—";
+  const sizes = lines.length ? lines.map((line) => `${esc(line.ml)} مل × ${esc(line.qty)}`).join("<br>") : "—";
+  const address = [order.customerAddress, order.city].filter(Boolean).join("، ") || "—";
   const actions = withActions ? catalog.nextStatuses(order.status).map((status) =>
     `<button type="button" class="quiet" data-status="${status}" data-id="${esc(order.id)}">${esc(catalog.STATUS_LABEL[status])}</button>`
   ).join("") : "";
-  const lines = (order.lines || []).map((line) =>
-    `<div>${esc(line.name)} · ${esc(line.ml)} مل × ${esc(line.qty)}</div>`
-  ).join("");
   return `<article class="card order">
-    <div><b>${esc(order.id)}</b> <span class="badge ${esc(order.status)}">${esc(catalog.STATUS_LABEL[order.status] || order.status)}</span></div>
-    <div>${esc(order.customerName)} · ${esc(order.customerPhone)}</div>
-    <div>${esc(order.city)} · ${esc(order.customerAddress)}</div>
-    ${lines}
-    <div>الإجمالي ${catalog.money(order.total)} · ${esc(order.payment === "cod" ? "الدفع عند الاستلام" : order.payment)}</div>
-    <div>التاريخ: ${esc(when(order.createdAt))}</div>
+    <span class="badge ${esc(order.status)}">${esc(catalog.STATUS_LABEL[order.status] || order.status)}</span>
+    <dl class="order-fields">
+      ${field("Order ID", esc(order.id))}
+      ${field("Customer Name", esc(order.customerName || "—"))}
+      ${field("Customer Phone", esc(order.customerPhone || "—"))}
+      ${field("Customer Address", esc(address))}
+      ${field("Perfume Name", names)}
+      ${field("Selected Perfume Size", sizes)}
+      ${field("Order Total", esc(catalog.money(order.total)) + (order.payment === "cod" ? " · الدفع عند الاستلام" : ""))}
+      ${field("Order Status", esc(catalog.STATUS_LABEL[order.status] || order.status || "—"))}
+      ${field("Order Date", esc(when(order.createdAt)))}
+    </dl>
     <div class="row-actions">${actions}</div>
   </article>`;
+}
+
+function visibleOrders() {
+  const term = orderQuery.trim().toLowerCase();
+  return orders.filter((order) => {
+    if (orderFilter !== "all" && order.status !== orderFilter) return false;
+    if (!term) return true;
+    const haystack = [
+      order.id, order.customerName, order.customerPhone, order.customerAddress, order.city,
+      ...(order.lines || []).map((line) => `${line.name} ${line.ml}`)
+    ].join(" ").toLowerCase();
+    return haystack.includes(term);
+  }).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+}
+
+function orderCards(withActions) {
+  const visible = visibleOrders();
+  if (!orders.length) return `<p class="card order">لا توجد طلبات محفوظة بعد.</p>`;
+  if (!visible.length) return `<p class="card order">لا توجد نتائج لهذا البحث.</p>`;
+  return `<div class="orders">${visible.map((order) => orderCard(order, withActions)).join("")}</div>`;
 }
 
 function renderOverview() {
@@ -106,22 +139,15 @@ function renderOverview() {
 function renderOrders() {
   if (!ordersReady) return `<p>جاري تحميل الطلبات…</p>`;
   if (ordersError) return `<p class="bad">${esc(ordersError)}</p>`;
-  const status = document.getElementById("status-filter")?.value || "all";
-  const term = (document.getElementById("order-search")?.value || "").trim().toLowerCase();
-  const visible = orders.filter((order) => {
-    if (status !== "all" && order.status !== status) return false;
-    if (!term) return true;
-    const haystack = [order.id, order.customerName, order.customerPhone, order.customerAddress, ...(order.lines || []).map((line) => `${line.name} ${line.ml}`)].join(" ").toLowerCase();
-    return haystack.includes(term);
-  }).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
   const filters = ["all", ...catalog.STATUS_FLOW, "cancelled"].map((item) =>
-    `<option value="${item}" ${item === status ? "selected" : ""}>${item === "all" ? "كل الحالات" : esc(catalog.STATUS_LABEL[item])}</option>`
+    `<option value="${item}" ${item === orderFilter ? "selected" : ""}>${item === "all" ? "كل الحالات" : esc(catalog.STATUS_LABEL[item])}</option>`
   ).join("");
-  return `<div class="toolbar">
-    <select id="status-filter">${filters}</select>
-    <input id="order-search" placeholder="بحث بالاسم أو الهاتف أو العطر أو رقم الطلب" value="${esc(term)}" />
-  </div>
-  ${visible.length ? `<div class="orders">${visible.map((order) => orderCard(order, true)).join("")}</div>` : `<p class="card order">${orders.length ? "لا توجد نتائج لهذا البحث." : "لا توجد طلبات محفوظة بعد."}</p>`}`;
+  return `<p class="muted">Pending → Confirmed → Preparing → Out for Delivery → Delivered. Cancelled حالة نهائية منفصلة.</p>
+    <div class="toolbar">
+      <select id="status-filter">${filters}</select>
+      <input id="order-search" placeholder="بحث بالاسم أو الهاتف أو العنوان أو العطر أو رقم الطلب" value="${esc(orderQuery)}" />
+    </div>
+    <div id="order-results">${orderCards(true)}</div>`;
 }
 
 function renderProducts() {
@@ -179,11 +205,15 @@ function render() {
   bind();
 }
 
-function bind() {
-  const filter = document.getElementById("status-filter");
-  const search = document.getElementById("order-search");
-  if (filter) filter.onchange = render;
-  if (search) search.oninput = render;
+function paintOrders() {
+  const host = document.getElementById("order-results");
+  if (section !== "orders" || !host) return false;
+  host.innerHTML = orderCards(true);
+  bindStatusButtons();
+  return true;
+}
+
+function bindStatusButtons() {
   content.querySelectorAll("[data-status]").forEach((button) => {
     button.onclick = async () => {
       button.disabled = true;
@@ -195,6 +225,20 @@ function bind() {
       }
     };
   });
+}
+
+function bind() {
+  const filter = document.getElementById("status-filter");
+  const search = document.getElementById("order-search");
+  if (filter) filter.onchange = () => {
+    orderFilter = filter.value;
+    paintOrders();
+  };
+  if (search) search.oninput = () => {
+    orderQuery = search.value;
+    paintOrders();
+  };
+  bindStatusButtons();
   const form = document.getElementById("catalog-form");
   if (form) form.onsubmit = async (event) => {
     event.preventDefault();
@@ -244,6 +288,7 @@ function listen() {
     orders = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
     ordersReady = true;
     ordersError = "";
+    if (paintOrders()) return;
     if (section !== "products" && section !== "customers") render();
   }, () => {
     ordersReady = true;
