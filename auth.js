@@ -91,17 +91,23 @@ async function saveCustomer(user, fullName) {
         uid: user.uid,
         fullName: name,
         email,
+        phone: "",
         provider,
         createdAt: serverTimestamp(),
         lastLoginAt: serverTimestamp(),
       });
     } else {
-      await updateDoc(ref, {
+      const patch = {
         fullName: name,
         email,
         provider,
         lastLoginAt: serverTimestamp(),
-      });
+      };
+      // Backfill phone so stricter rules accepting phone stay compatible.
+      if (!Object.prototype.hasOwnProperty.call(snap.data() || {}, "phone")) {
+        patch.phone = "";
+      }
+      await updateDoc(ref, patch);
     }
     return { ok: true };
   } catch {

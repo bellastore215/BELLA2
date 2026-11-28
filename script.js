@@ -1,11 +1,13 @@
+import { PAGES } from "./data.js?v=3";
 import {
-  PRODUCTS,
-  PAGES,
   findProduct,
   findBrand,
   filterProducts,
   escapeHtml,
-} from "./data.js?v=3";
+  getProducts,
+  loadCatalog,
+  subscribeCatalog,
+} from "./catalog.js?v=1";
 import {
   MAX_QTY,
   addItem,
@@ -28,7 +30,8 @@ import {
   signOutCustomer,
   watchAuth,
 } from "./auth.js?v=2";
-import { orderErrorMessage, placeCodOrder } from "./orders.js?v=1";
+import { fetchMyOrders, orderErrorMessage, placeCodOrder } from "./orders.js?v=1";
+import { statusLabelAr } from "./order-status.js?v=1";
 
 const SIZES = [20, 30, 40];
 const toast = document.getElementById("toast");
@@ -45,6 +48,10 @@ let authBusy = false;
 let authNotice = "";
 let checkoutBusy = false;
 let lastOrderNotice = "";
+let myOrders = [];
+let myOrdersLoading = false;
+let myOrdersError = "";
+let catalogReady = false;
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -246,11 +253,12 @@ function renderFeatured() {
   if (featuredReady) return;
   const grid = document.querySelector("[data-featured-grid]");
   if (!grid) return;
-  if (!PRODUCTS.length) {
+  const products = getProducts();
+  if (!products.length) {
     grid.innerHTML = `<p class="status-message">لا توجد عطور ضمن البيانات التجريبية.</p>`;
     return;
   }
-  grid.innerHTML = PRODUCTS.map((product) => productCard(product, { group: "featured" })).join("");
+  grid.innerHTML = products.map((product) => productCard(product, { group: "featured" })).join("");
   featuredReady = true;
 }
 
@@ -486,7 +494,7 @@ function buildOrderLines(items) {
   for (const item of items) {
     const product = findProduct(item.productId);
     const size = product?.sizes.find((entry) => entry.ml === item.size);
-    if (!product || !size) return null;
+    if (!product || product.active === false || !size || size.available === false) return null;
     lines.push({
       productId: product.id,
       name: product.name,
@@ -956,6 +964,59 @@ function renderAuthLoading() {
     `<div class="auth-card"><p class="auth-status" role="status">جارٍ التحقق من الجلسة…</p></div>`;
 }
 
+function formatOrderDate(value) {
+  if (!value) return "—";
+  const date = value?.toDate ? value.toDate() : null;
+  if (!date) return "—";
+  return new Intl.DateTimeFormat("ar", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Riyadh",
+  }).format(date);
+}
+
+function renderMyOrdersBlock() {
+  if (myOrdersLoading) {
+    return `<section class="my-orders" aria-labelledby="my-orders-title">
+      <h2 id="my-orders-title">طلباتي</h2>
+      <p class="auth-status" role="status">جارٍ تحميل الطلبات…</p>
+    </section>`;
+  }
+  if (myOrdersError) {
+    return `<section class="my-orders" aria-labelledby="my-orders-title">
+      <h2 id="my-orders-title">طلباتي</h2>
+      <p class="auth-status is-error" role="alert">${escapeHtml(myOrdersError)}</p>
+    </section>`;
+  }
+  if (!myOrders.length) {
+    return `<section class="my-orders" aria-labelledby="my-orders-title">
+      <h2 id="my-orders-title">طلباتي</h2>
+      <p>لا توجد طلبات مرتبطة بحسابك بعد.</p>
+    </section>`;
+  }
+  const rows = myOrders
+    .map((order) => {
+      const items = (order.items || [])
+        .map((item) => `${escapeHtml(item.name)} ${item.size} مل × ${item.qty}`)
+        .join("، ");
+      return `<li class="my-order-card">
+        <div class="my-order-head">
+          <strong dir="ltr">${escapeHtml(order.id.slice(0, 8))}</strong>
+          <span class="order-status-pill">${escapeHtml(statusLabelAr(order.status))}</span>
+        </div>
+        <p class="muted">${escapeHtml(formatOrderDate(order.createdAt))}</p>
+        <p>${items}</p>
+        <p class="price-value" dir="ltr">${formatPrice(Number(order.subtotal) || 0)}</p>
+        <p class="price-caption">${order.paymentMethod === "cod" ? "دفع عند الاستلام — غير مدفوع حتى الاستلام" : ""}</p>
+      </li>`;
+    })
+    .join("");
+  return `<section class="my-orders" aria-labelledby="my-orders-title">
+    <h2 id="my-orders-title">طلباتي</h2>
+    <ul class="my-orders-list">${rows}</ul>
+  </section>`;
+}
+
 function renderSignedIn() {
   showView("account");
   const name = escapeHtml(authUser.displayName?.trim() || "عميل Weam");
@@ -971,11 +1032,37 @@ function renderSignedIn() {
       <a class="btn" href="#/shop">متابعة التسوق</a>
       <button type="button" class="btn btn-ghost" data-sign-out>تسجيل الخروج</button>
     </div>
+    ${renderMyOrdersBlock()}
   </div>`;
   setTitle("حسابي");
   setActiveNav("/account", null);
   focusHeading("account-title");
   scrollToTop();
+}
+
+async function loadMyOrders() {
+  if (!authUser) {
+    myOrders = [];
+    myOrdersError = "";
+    return;
+  }
+  myOrdersLoading = true;
+  myOrdersError = "";
+  if (parseRoute().path === "/account") renderSignedIn();
+  try {
+    myOrders = await fetchMyOrders(authUser.uid);
+  } catch (error) {
+    myOrders = [];
+    myOrdersError =
+      error?.code === "permission-denied"
+        ? "تعذّر عرض الطلبات (صلاحيات Firestore). يلزم نشر القواعد المحدّثة."
+        : error?.code === "failed-precondition"
+          ? "تعذّر عرض الطلبات — قد يلزم إنشاء فهرس Firestore من Console."
+          : "تعذّر تحميل الطلبات حالياً.";
+  } finally {
+    myOrdersLoading = false;
+    if (parseRoute().path === "/account" && authUser) renderSignedIn();
+  }
 }
 
 function renderAuth(mode) {
@@ -1465,6 +1552,11 @@ function init() {
     authUser = user;
     authReady = true;
     updateAccountLink();
+    if (user) loadMyOrders();
+    else {
+      myOrders = [];
+      myOrdersError = "";
+    }
     if (isAuthPath(parseRoute().path)) render();
   });
   bind();
@@ -1473,6 +1565,26 @@ function init() {
     updateBadges(getCount());
     if (!document.getElementById("view-cart")?.hidden) renderCart();
     if (!document.getElementById("view-checkout")?.hidden) renderCheckout();
+  });
+  subscribeCatalog(() => {
+    featuredReady = false;
+    const path = parseRoute().path;
+    if (
+      path === "/" ||
+      path === "/shop" ||
+      path === "/search" ||
+      path === "/cart" ||
+      path === "/checkout" ||
+      path.startsWith("/product/") ||
+      path.startsWith("/brands/")
+    ) {
+      render();
+    }
+  });
+  loadCatalog().finally(() => {
+    catalogReady = true;
+    featuredReady = false;
+    render();
   });
   render();
   booted = true;

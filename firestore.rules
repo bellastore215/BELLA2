@@ -9,10 +9,16 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // Admins are granted only via Console / Admin SDK — clients cannot self-promote.
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
     function customerWriteOk() {
       let data = request.resource.data;
       return data.keys().hasOnly([
-          'uid', 'fullName', 'email', 'provider', 'createdAt', 'lastLoginAt'
+          'uid', 'fullName', 'email', 'phone', 'provider', 'createdAt', 'lastLoginAt'
         ])
         && data.uid == request.auth.uid
         && data.fullName is string
@@ -20,15 +26,19 @@ service cloud.firestore {
         && data.fullName.size() <= 80
         && data.email is string
         && data.email.size() <= 320
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 20))
         && data.provider in ['password', 'google.com']
         && data.createdAt is timestamp
-        && data.lastLoginAt is timestamp;
+        && data.lastLoginAt is timestamp
+        // Never allow a customer doc to carry an admin flag.
+        && !('role' in data)
+        && !('isAdmin' in data);
     }
 
     function customerUpdateOk() {
       let data = request.resource.data;
       return request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['fullName', 'email', 'provider', 'lastLoginAt'])
+          .hasOnly(['fullName', 'email', 'phone', 'provider', 'lastLoginAt'])
         && data.uid == resource.data.uid
         && data.uid == request.auth.uid
         && data.fullName is string
@@ -36,8 +46,40 @@ service cloud.firestore {
         && data.fullName.size() <= 80
         && data.email is string
         && data.email.size() <= 320
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 20))
         && data.provider in ['password', 'google.com']
-        && data.lastLoginAt is timestamp;
+        && data.lastLoginAt is timestamp
+        && !('role' in data)
+        && !('isAdmin' in data);
+    }
+
+    function sizeKey(size) {
+      return string(size);
+    }
+
+    function productExists(productId) {
+      return exists(/databases/$(database)/documents/products/$(productId));
+    }
+
+    function productDoc(productId) {
+      return get(/databases/$(database)/documents/products/$(productId)).data;
+    }
+
+    // When the product is in Firestore, unitPrice must match catalog (trusted pricing).
+    // Before seed, only numeric bounds apply so checkout still works.
+    function pricedOk(item) {
+      return productExists(item.productId)
+        ? (
+            productDoc(item.productId).active == true
+            && sizeKey(item.size) in productDoc(item.productId).prices
+            && item.unitPrice == productDoc(item.productId).prices[sizeKey(item.size)]
+            && productDoc(item.productId).availability[sizeKey(item.size)] == true
+          )
+        : (
+            item.unitPrice is number
+            && item.unitPrice >= 0
+            && item.unitPrice <= 100000
+          );
     }
 
     function orderItemOk(item) {
@@ -57,9 +99,7 @@ service cloud.firestore {
         && item.qty is int
         && item.qty >= 1
         && item.qty <= 9
-        && item.unitPrice is number
-        && item.unitPrice >= 0
-        && item.unitPrice <= 100000;
+        && pricedOk(item);
     }
 
     function contactOk(contact) {
@@ -86,6 +126,14 @@ service cloud.firestore {
         && contact.notes.size() <= 500;
     }
 
+    function orderStatusOk(status) {
+      // New orders: pending. Legacy alias cod_requested still accepted for older clients.
+      return status in [
+        'pending', 'cod_requested',
+        'confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'
+      ];
+    }
+
     function orderCreateOk() {
       let data = request.resource.data;
       return data.keys().hasOnly([
@@ -93,10 +141,9 @@ service cloud.firestore {
           'contact', 'items', 'itemCount', 'subtotal', 'currency',
           'createdAt', 'source'
         ])
-        // Honest COD request only — never accept a paid/charged state from the client.
         && data.paymentMethod == 'cod'
         && data.paymentStatus == 'unpaid'
-        && data.status == 'cod_requested'
+        && data.status in ['pending', 'cod_requested']
         && data.currency == 'ILS'
         && data.source == 'web'
         && data.createdAt is timestamp
@@ -141,18 +188,86 @@ service cloud.firestore {
         && (data.items.size() < 20 || orderItemOk(data.items[19]));
     }
 
-    // Matches auth.js saveCustomer → customers/{uid}
+    function orderAdminUpdateOk() {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      return affected.hasOnly(['status', 'updatedAt', 'statusUpdatedAt', 'statusUpdatedBy'])
+        && orderStatusOk(request.resource.data.status)
+        && request.resource.data.paymentMethod == resource.data.paymentMethod
+        && request.resource.data.paymentStatus == resource.data.paymentStatus
+        && request.resource.data.subtotal == resource.data.subtotal
+        && request.resource.data.items == resource.data.items
+        && request.resource.data.contact == resource.data.contact
+        && request.resource.data.customerUid == resource.data.customerUid;
+    }
+
+    function productWriteOk() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'id', 'name', 'brand', 'brandSlug', 'brandAr', 'keywords', 'summary',
+          'image', 'imageAlt', 'prices', 'availability', 'sizes', 'active',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string
+        && data.id.size() > 0
+        && data.id.size() <= 80
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 120
+        && data.brand is string
+        && data.brand.size() <= 80
+        && data.brandSlug is string
+        && data.brandSlug.size() <= 80
+        && data.brandAr is string
+        && data.brandAr.size() <= 80
+        && data.keywords is string
+        && data.keywords.size() <= 240
+        && data.summary is string
+        && data.summary.size() <= 500
+        && data.image is string
+        && data.image.size() <= 500
+        && data.imageAlt is string
+        && data.imageAlt.size() <= 240
+        && data.active is bool
+        && data.prices is map
+        && data.availability is map
+        && data.prices.keys().hasAll(['20', '30', '40'])
+        && data.availability.keys().hasAll(['20', '30', '40'])
+        && data.prices['20'] is number
+        && data.prices['30'] is number
+        && data.prices['40'] is number
+        && data.availability['20'] is bool
+        && data.availability['30'] is bool
+        && data.availability['40'] is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // Manual bootstrap only — no client create/update/delete.
+    match /admins/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create, update, delete: if false;
+    }
+
     match /customers/{uid} {
-      allow read: if isSelf(uid);
+      allow read: if isSelf(uid) || isAdmin();
       allow create: if isSelf(uid) && customerWriteOk();
       allow update: if isSelf(uid) && customerUpdateOk();
       allow delete: if false;
     }
 
-    // COD checkout writes (guest + signed-in). No client-side paid states.
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && productWriteOk()
+        && request.resource.data.id == productId;
+      allow delete: if isAdmin();
+    }
+
     match /orders/{orderId} {
       allow create: if orderCreateOk();
-      allow read, update, delete: if false;
+      allow read: if isAdmin()
+        || (signedIn()
+            && resource.data.customerUid == request.auth.uid);
+      allow update: if isAdmin() && orderAdminUpdateOk();
+      allow delete: if false;
     }
   }
 }
