@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="">
+  <rect width="800" height="1000" fill="#E8E5DF"/>
+  <rect x="24" y="24" width="752" height="952" fill="none" stroke="#B39A65" stroke-width="2"/>
+  <g fill="none" stroke="#1C1B19" stroke-width="3" stroke-linejoin="round">
+    <rect x="372" y="250" width="56" height="70" rx="2"/>
+    <rect x="348" y="320" width="104" height="28" rx="2"/>
+    <path d="M300 360h200l18 40v250a70 70 0 0 1-70 70H352a70 70 0 0 1-70-70V400l18-40z"/>
+  </g>
+  <path d="M290 560h220v90a70 70 0 0 1-70 70H352a70 70 0 0 1-70-70V560z" fill="#B39A65" opacity="0.45"/>
+  <text x="400" y="820" text-anchor="middle" fill="#5C4E32" font-family="Georgia, serif" font-size="28">صورة توضيحية</text>
+</svg>

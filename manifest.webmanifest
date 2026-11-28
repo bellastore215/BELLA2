@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "وئام للعطور",
+  "short_name": "وئام",
+  "description": "اكتشف عطورك المفضلة من غوتشي وديور وجورجيو أرماني بأحجام 20 و30 و40 مل.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#F7F4EE",
+  "theme_color": "#F7F4EE",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# Dependencies / tooling
+node_modules/
+.npm/
+*.log
+
+# Firebase CLI local state
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+pubsub-debug.log
+database-debug.log
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Env / secrets (none required for this static store; keep out if added later)
+.env
+.env.*
+!.env.example
+*.pem
+serviceAccount*.json
+*-adminsdk-*.json

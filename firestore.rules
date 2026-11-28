@@ -1,0 +1,158 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function customerWriteOk() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'provider', 'createdAt', 'lastLoginAt'
+        ])
+        && data.uid == request.auth.uid
+        && data.fullName is string
+        && data.fullName.size() > 0
+        && data.fullName.size() <= 80
+        && data.email is string
+        && data.email.size() <= 320
+        && data.provider in ['password', 'google.com']
+        && data.createdAt is timestamp
+        && data.lastLoginAt is timestamp;
+    }
+
+    function customerUpdateOk() {
+      let data = request.resource.data;
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['fullName', 'email', 'provider', 'lastLoginAt'])
+        && data.uid == resource.data.uid
+        && data.uid == request.auth.uid
+        && data.fullName is string
+        && data.fullName.size() > 0
+        && data.fullName.size() <= 80
+        && data.email is string
+        && data.email.size() <= 320
+        && data.provider in ['password', 'google.com']
+        && data.lastLoginAt is timestamp;
+    }
+
+    function orderItemOk(item) {
+      return item.keys().hasOnly([
+          'productId', 'name', 'brand', 'size', 'qty', 'unitPrice'
+        ])
+        && item.productId is string
+        && item.productId.size() > 0
+        && item.productId.size() <= 80
+        && item.name is string
+        && item.name.size() > 0
+        && item.name.size() <= 120
+        && item.brand is string
+        && item.brand.size() <= 80
+        && item.size is int
+        && item.size in [20, 30, 40]
+        && item.qty is int
+        && item.qty >= 1
+        && item.qty <= 9
+        && item.unitPrice is number
+        && item.unitPrice >= 0
+        && item.unitPrice <= 100000;
+    }
+
+    function contactOk(contact) {
+      return contact.keys().hasOnly([
+          'name', 'phone', 'city', 'address', 'email', 'altPhone', 'notes'
+        ])
+        && contact.name is string
+        && contact.name.size() >= 3
+        && contact.name.size() <= 80
+        && contact.phone is string
+        && contact.phone.size() >= 7
+        && contact.phone.size() <= 20
+        && contact.city is string
+        && contact.city.size() >= 2
+        && contact.city.size() <= 80
+        && contact.address is string
+        && contact.address.size() >= 3
+        && contact.address.size() <= 240
+        && contact.email is string
+        && contact.email.size() <= 320
+        && contact.altPhone is string
+        && contact.altPhone.size() <= 20
+        && contact.notes is string
+        && contact.notes.size() <= 500;
+    }
+
+    function orderCreateOk() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'customerUid', 'guest', 'status', 'paymentMethod', 'paymentStatus',
+          'contact', 'items', 'itemCount', 'subtotal', 'currency',
+          'createdAt', 'source'
+        ])
+        // Honest COD request only — never accept a paid/charged state from the client.
+        && data.paymentMethod == 'cod'
+        && data.paymentStatus == 'unpaid'
+        && data.status == 'cod_requested'
+        && data.currency == 'ILS'
+        && data.source == 'web'
+        && data.createdAt is timestamp
+        && data.subtotal is number
+        && data.subtotal >= 0
+        && data.subtotal <= 1000000
+        && data.itemCount is int
+        && data.itemCount >= 1
+        && data.itemCount <= 20
+        && data.items is list
+        && data.items.size() >= 1
+        && data.items.size() <= 20
+        && data.items.size() == data.itemCount
+        && contactOk(data.contact)
+        && data.guest is bool
+        && (
+          (data.guest == true && data.customerUid == null)
+          || (data.guest == false
+              && signedIn()
+              && data.customerUid == request.auth.uid)
+        )
+        && data.items[0] is map
+        && orderItemOk(data.items[0])
+        && (data.items.size() < 2 || orderItemOk(data.items[1]))
+        && (data.items.size() < 3 || orderItemOk(data.items[2]))
+        && (data.items.size() < 4 || orderItemOk(data.items[3]))
+        && (data.items.size() < 5 || orderItemOk(data.items[4]))
+        && (data.items.size() < 6 || orderItemOk(data.items[5]))
+        && (data.items.size() < 7 || orderItemOk(data.items[6]))
+        && (data.items.size() < 8 || orderItemOk(data.items[7]))
+        && (data.items.size() < 9 || orderItemOk(data.items[8]))
+        && (data.items.size() < 10 || orderItemOk(data.items[9]))
+        && (data.items.size() < 11 || orderItemOk(data.items[10]))
+        && (data.items.size() < 12 || orderItemOk(data.items[11]))
+        && (data.items.size() < 13 || orderItemOk(data.items[12]))
+        && (data.items.size() < 14 || orderItemOk(data.items[13]))
+        && (data.items.size() < 15 || orderItemOk(data.items[14]))
+        && (data.items.size() < 16 || orderItemOk(data.items[15]))
+        && (data.items.size() < 17 || orderItemOk(data.items[16]))
+        && (data.items.size() < 18 || orderItemOk(data.items[17]))
+        && (data.items.size() < 19 || orderItemOk(data.items[18]))
+        && (data.items.size() < 20 || orderItemOk(data.items[19]));
+    }
+
+    // Matches auth.js saveCustomer → customers/{uid}
+    match /customers/{uid} {
+      allow read: if isSelf(uid);
+      allow create: if isSelf(uid) && customerWriteOk();
+      allow update: if isSelf(uid) && customerUpdateOk();
+      allow delete: if false;
+    }
+
+    // COD checkout writes (guest + signed-in). No client-side paid states.
+    match /orders/{orderId} {
+      allow create: if orderCreateOk();
+      allow read, update, delete: if false;
+    }
+  }
+}
