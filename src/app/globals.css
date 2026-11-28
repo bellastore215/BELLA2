@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+:root {
+  --ivory: #f7e7ec;
+  --ivory-deep: #f3d5de;
+  --paper: #fff8f9;
+  --ink: #1c1216;
+  --muted: #6d565d;
+  --line: rgba(92, 42, 56, 0.14);
+  --gold: #8d4a5e;
+  --rose: #b85c74;
+  --black: #1c1216;
+  --background: var(--ivory);
+  --foreground: var(--ink);
+}
+
+@theme inline {
+  --color-ivory: var(--ivory);
+  --color-ivory-deep: var(--ivory-deep);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+  --color-rose: var(--rose);
+  --color-black: var(--black);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-outfit), "Segoe UI", sans-serif;
+  --font-display: var(--font-display), Georgia, serif;
+  --font-arabic: var(--font-arabic), "Noto Naskh Arabic", serif;
+}
+
+* { box-sizing: border-box; }
+
+html { overflow-x: clip; color-scheme: light; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-outfit), "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+
+html[lang="ar"] body {
+  font-family: var(--font-arabic), "Noto Naskh Arabic", serif;
+  line-height: 1.85;
+}
+
+.font-display { font-family: var(--font-display), Georgia, serif; font-weight: 500; }
+html[lang="ar"] .font-display { font-family: var(--font-arabic), serif; font-weight: 600; }
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+html[lang="ar"] .eyebrow { letter-spacing: 0.02em; text-transform: none; font-size: 0.92rem; }
+
+.shell { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+
+.btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 2px;
+  padding-inline: 1.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+html[lang="ar"] .btn { letter-spacing: 0.02em; text-transform: none; font-size: 1rem; }
+.btn-solid { background: var(--rose); color: #fff; }
+.btn-solid:hover { background: #94485d; }
+.btn-solid:disabled { opacity: 0.6; }
+.btn-line { border: 1px solid currentColor; background: transparent; }
+.btn-line:hover { background: var(--black); color: var(--ivory); }
+
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
