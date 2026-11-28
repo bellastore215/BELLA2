@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ff4f93" />
+  <title>ISRAA</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#/">ISRAA</a>
+    <nav class="links">
+      <a href="#/">الرئيسية</a>
+      <a href="#account" id="open-account">حسابي</a>
+      <a href="#cart" id="open-cart">السلة <span id="cart-count">0</span></a>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <footer class="site"><strong>ISRAA · اسراء</strong><p>فخامتك تبدأ بحجمك. دفع عند الاستلام في الضفة والقدس.</p></footer>
+  <aside class="drawer" id="drawer" hidden>
+    <div class="drawer-panel">
+      <header class="drawer-head">
+        <h2>السلة</h2>
+        <button type="button" id="close-cart">إغلاق</button>
+      </header>
+      <div id="cart-body"></div>
+    </div>
+  </aside>
+  <aside class="drawer" id="account" hidden>
+    <div class="drawer-panel">
+      <header class="drawer-head">
+        <h2>حسابي</h2>
+        <button type="button" id="close-account">إغلاق</button>
+      </header>
+      <p id="account-status">جاري التحقق من الحساب…</p>
+      <div id="account-guest" hidden>
+        <form id="login-form" class="checkout">
+          <h3>تسجيل الدخول</h3>
+          <label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required /></label>
+          <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required /></label>
+          <button class="add" type="submit">تسجيل الدخول</button>
+          <button type="button" id="forgot">نسيت كلمة المرور؟</button>
+        </form>
+        <form id="register-form" class="checkout">
+          <h3>إنشاء حساب جديد</h3>
+          <label>البريد الإلكتروني<input name="email" type="email" autocomplete="email" required /></label>
+          <label>كلمة المرور<input name="password" type="password" autocomplete="new-password" required /></label>
+          <label>تأكيد كلمة المرور<input name="confirm" type="password" autocomplete="new-password" required /></label>
+          <button class="add" type="submit">إنشاء حساب جديد</button>
+        </form>
+        <button type="button" id="google-btn" class="add">المتابعة باستخدام Google</button>
+      </div>
+      <div id="account-user" hidden>
+        <p id="hello"></p>
+        <form id="profile-form" class="checkout">
+          <label>الاسم<input name="fullName" autocomplete="name" /></label>
+          <label>الهاتف<input name="phoneNumber" inputmode="tel" autocomplete="tel" /></label>
+          <button class="add" type="submit">حفظ البيانات</button>
+        </form>
+        <button type="button" id="sign-out">تسجيل الخروج</button>
+      </div>
+    </div>
+  </aside>
+  <script src="app.js"></script>
+  <script type="module" src="firebase-auth.js"></script>
+</body>
+</html>
