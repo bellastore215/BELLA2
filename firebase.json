@@ -4,7 +4,8 @@
   },
   "hosting": {
     "site": "bella-perfum-fd0c0",
-    "source": ".",
+    "public": "out",
+    "cleanUrls": true,
     "ignore": [
       "firebase.json",
       "**/.*",

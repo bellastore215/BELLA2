@@ -9,6 +9,8 @@ export function generateStaticParams() {
   return brands.map((brand) => ({ slug: brand.slug }));
 }
 
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   return { title: getBrand(slug)?.name ?? "Brand" };

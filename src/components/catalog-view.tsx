@@ -3,24 +3,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProductCard } from "@/components/product-card";
-import { brands, products, type Size } from "@/lib/catalog";
+import { brands, isBrandSlug, parseSize, products, type Size } from "@/lib/catalog";
 
-export function CatalogView({ initialQuery = "", initialBrand = "", initialSize, focusSearch = false }: { initialQuery?: string; initialBrand?: string; initialSize?: Size; focusSearch?: boolean }) {
+export function CatalogView() {
   const router = useRouter();
-  const [query, setQuery] = useState(initialQuery);
-  const [brand, setBrand] = useState(initialBrand);
-  const [size, setSize] = useState<Size | undefined>(initialSize);
-  const [source, setSource] = useState({ initialQuery, initialBrand, initialSize });
-  if (source.initialQuery !== initialQuery || source.initialBrand !== initialBrand || source.initialSize !== initialSize) {
-    setSource({ initialQuery, initialBrand, initialSize });
-    setQuery(initialQuery);
-    setBrand(initialBrand);
-    setSize(initialSize);
-  }
+  const [query, setQuery] = useState("");
+  const [brand, setBrand] = useState("");
+  const [size, setSize] = useState<Size | undefined>(undefined);
 
   useEffect(() => {
-    if (focusSearch) document.getElementById("catalog-search")?.focus();
-  }, [focusSearch]);
+    const params = new URLSearchParams(window.location.search);
+    const brandParam = params.get("brand") ?? "";
+    setQuery(params.get("q") ?? "");
+    setBrand(isBrandSlug(brandParam) ? brandParam : "");
+    setSize(parseSize(params.get("size") ?? undefined));
+    if (params.get("focus") === "search") document.getElementById("catalog-search")?.focus();
+  }, []);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();

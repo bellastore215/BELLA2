@@ -1,18 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FragranceVisual } from "@/components/fragrance-visual";
 import { OffBadge, PriceTag } from "@/components/price-tag";
 import { useCart } from "@/components/cart-provider";
 import { useLocale } from "@/components/locale-provider";
-import { brandName, SIZES, type Product, type Size } from "@/lib/catalog";
+import { brandName, parseSize, SIZES, type Product, type Size } from "@/lib/catalog";
 
-export function ProductDetail({ product, initialSize }: { product: Product; initialSize?: Size }) {
+export function ProductDetail({ product }: { product: Product }) {
   const { locale, t } = useLocale();
   const { addItem, feedback } = useCart();
   const sizes = SIZES.filter((option) => product.prices[option] > 0);
-  const [size, setSize] = useState<Size>(initialSize && sizes.includes(initialSize) ? initialSize : sizes[0] ?? 20);
+  const [size, setSize] = useState<Size>(sizes[0] ?? 20);
+
+  useEffect(() => {
+    const parsed = parseSize(new URLSearchParams(window.location.search).get("size") ?? undefined);
+    if (parsed && sizes.includes(parsed)) setSize(parsed);
+  }, [product, sizes]);
   const added = feedback?.type === "added" && feedback.slug === product.slug && feedback.size === size;
   const note = added ? `${t.added}: ${product.name}, ${size} ml` : "";
 
