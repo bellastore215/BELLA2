@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { CodChoice, DeliveryNote } from "@/components/delivery-note";
 import { FragranceVisual } from "@/components/fragrance-visual";
+import { PriceTag } from "@/components/price-tag";
 import { useCart } from "@/components/cart-provider";
 import { useLocale } from "@/components/locale-provider";
 import { brandName, getProduct } from "@/lib/catalog";
-import { formatIls } from "@/lib/money";
+import { formatAgorot, quoteLine } from "@/lib/money";
 
 type Fields = { name: string; phone: string; city: string; area: string; address: string; email: string; notes: string; map: string; code: string };
 type Errors = Partial<Record<keyof Fields, string>>;
@@ -31,8 +32,8 @@ function validate(fields: Fields): Errors {
 }
 
 export function CheckoutForm() {
-  const { items, subtotal, ready } = useCart();
-  const { locale } = useLocale();
+  const { items, listAgorot, discountAgorot, saleAgorot, ready } = useCart();
+  const { locale, t } = useLocale();
   const [fields, setFields] = useState<Fields>(empty);
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
@@ -71,7 +72,7 @@ export function CheckoutForm() {
 
   const lines = items.flatMap((item) => {
     const product = getProduct(item.slug);
-    return product ? [{ item, product, line: product.prices[item.size] * item.qty }] : [];
+    return product ? [{ item, product, line: quoteLine(product.prices[item.size], item.qty) }] : [];
   });
 
   return (
@@ -124,7 +125,7 @@ export function CheckoutForm() {
           <p className="text-sm text-muted">الدفع عند الاستلام متاح للطلبات المؤهلة.</p>
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" className="btn btn-solid" disabled={pending}>تأكيد الطلب</button>
-            <p className="font-display text-3xl">{formatIls(subtotal)}</p>
+            <p dir="ltr" className="text-3xl font-bold">{formatAgorot(saleAgorot)}</p>
           </div>
         </form>
         <aside className="h-fit rounded-lg border border-line bg-paper p-4">
@@ -132,23 +133,26 @@ export function CheckoutForm() {
           <ul className="mt-4 divide-y divide-line">
             {lines.map((entry) => (
               <li key={`${entry.item.slug}-${entry.item.size}`} className="flex gap-3 py-3 text-sm">
-                <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-md bg-[#f8e4ea]">
+                <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-sand">
                   <FragranceVisual src={entry.product.image} ready={entry.product.imageReady} alt="" title={entry.product.name} sizes="64px" />
                 </div>
                 <div>
                   <p dir="ltr" className="font-display text-2xl leading-none">{entry.product.name}</p>
                   <p className="text-muted">{brandName(entry.product.brand, locale)}</p>
-                  <p>{entry.item.size} ml · الكمية {entry.item.qty}</p>
-                  <p>سعر الوحدة {formatIls(entry.product.prices[entry.item.size])}</p>
-                  <p>المجموع {formatIls(entry.line)}</p>
+                  <p><span dir="ltr">{entry.item.size} ml</span> · الكمية {entry.item.qty}</p>
+                  <PriceTag shekels={entry.product.prices[entry.item.size]} wasLabel={t.wasPrice} />
+                  <p>المجموع <span dir="ltr">{formatAgorot(entry.line.saleAgorot)}</span></p>
                 </div>
               </li>
             ))}
           </ul>
           <div className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
-            <div className="flex justify-between"><span>المجموع الفرعي</span><span>{formatIls(subtotal)}</span></div>
-            <div className="flex justify-between"><span>رسوم التوصيل</span><span>{formatIls(0)} <span className="text-muted">غير محددة</span></span></div>
-            <div className="flex justify-between"><span>المبلغ</span><span className="font-display text-3xl">{formatIls(subtotal)}</span></div>
+            <div className="flex justify-between gap-4"><span>{t.summarySubtotal}</span><span dir="ltr">{formatAgorot(listAgorot)}</span></div>
+            {discountAgorot > 0 ? (
+              <div className="flex justify-between gap-4"><span>{t.summaryDiscount}</span><span dir="ltr">−{formatAgorot(discountAgorot)}</span></div>
+            ) : null}
+            <div className="flex justify-between gap-4"><span>{t.summaryShipping}</span><span className="text-end text-muted">{t.summaryShippingLater}</span></div>
+            <div className="flex justify-between gap-4"><span className="font-bold">{t.summaryTotal}</span><span dir="ltr" className="text-3xl font-bold">{formatAgorot(saleAgorot)}</span></div>
           </div>
         </aside>
       </div>
@@ -166,7 +170,7 @@ function Field({ id, label, value, error, onChange, optional, multiline, hint }:
         <input id={id} value={value} aria-invalid={Boolean(error) || undefined} onChange={(event) => onChange(event.target.value)} className="mt-2 h-12 w-full rounded-md border border-line bg-paper px-3" />
       )}
       {hint && !error ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
-      {error ? <p className="mt-1 text-sm text-rose" role="alert">{error}</p> : null}
+      {error ? <p className="mt-1 text-sm text-sale" role="alert">{error}</p> : null}
     </div>
   );
 }

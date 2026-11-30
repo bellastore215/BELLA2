@@ -21,7 +21,7 @@ export function FragranceVisual({
   const { t } = useLocale();
   if (!ready || !src) {
     return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#f8e4ea] p-3 text-center">
+      <div className="absolute inset-0 flex flex-col items-center justify-center bg-sand p-3 text-center">
         <p className="eyebrow">{t.decant}</p>
         <p dir="ltr" className="font-display text-2xl text-ink">{title}</p>
       </div>
