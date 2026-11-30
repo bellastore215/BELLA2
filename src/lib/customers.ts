@@ -44,7 +44,13 @@ function messageFor(error: unknown): string {
 }
 
 function viewFromStored(uid: string, data: Record<string, unknown>): CustomerView | null {
-  if (data.uid !== uid || typeof data.fullName !== "string" || typeof data.email !== "string" || data.provider !== "password") {
+  if (
+    data.uid !== uid
+    || typeof data.fullName !== "string"
+    || typeof data.email !== "string"
+    || typeof data.phoneNumber !== "string"
+    || data.provider !== "password"
+  ) {
     return null;
   }
   if (!(data.createdAt instanceof Timestamp) || !(data.lastLoginAt instanceof Timestamp)) return null;
@@ -52,6 +58,7 @@ function viewFromStored(uid: string, data: Record<string, unknown>): CustomerVie
     uid,
     fullName: data.fullName,
     email: data.email,
+    phoneNumber: data.phoneNumber,
     provider: "password",
     createdAt: data.createdAt.toDate().toISOString(),
     lastLoginAt: data.lastLoginAt.toDate().toISOString(),
@@ -76,18 +83,19 @@ async function savedView(profile: CustomerProfile): Promise<CustomerView> {
   }
 }
 
-export async function registerWithPassword(input: { fullName: string; email: string; password: string }): Promise<CustomerResult> {
+export async function registerWithPassword(input: { fullName: string; phoneNumber: string; email: string; password: string }): Promise<CustomerResult> {
   const parsed = registrationErrors(input);
   if (!parsed.value) return { ok: false, errors: parsed.errors };
   if (!isFirebaseConfigured()) return { ok: false, errors: {}, form: missingConfig };
 
-  const { fullName, email, password } = parsed.value;
+  const { fullName, phoneNumber, email, password } = parsed.value;
   const auth = getFirebaseAuth();
   try {
     const credential = await createUserWithEmailAndPassword(auth, email, password);
     const profile = customerProfile({
       uid: credential.user.uid,
       fullName,
+      phoneNumber,
       email: credential.user.email ?? email,
     });
     try {
@@ -113,13 +121,8 @@ export async function signInWithPassword(input: { email: string; password: strin
     const uid = credential.user.uid;
     const existing = await readCustomer(uid);
     if (!existing) {
-      const profile = customerProfile({
-        uid,
-        fullName: "عميل بيلا",
-        email: credential.user.email ?? email,
-      });
-      await setDoc(customerDocument(uid), buildCustomerCreate(profile, { createdAt: serverTimestamp(), lastLoginAt: serverTimestamp() }));
-      return { ok: true, customer: await savedView(profile) };
+      await signOut(getFirebaseAuth());
+      return { ok: false, errors: {}, form: "لا توجد بيانات حساب لهذا البريد." };
     }
     await updateDoc(customerDocument(uid), buildLastLoginUpdate(serverTimestamp()));
     return { ok: true, customer: (await readCustomer(uid)) ?? { ...existing, lastLoginAt: new Date().toISOString() } };

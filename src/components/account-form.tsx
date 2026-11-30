@@ -17,7 +17,7 @@ function formatWhen(value: string | null) {
 export function AccountForm() {
   const session = useCustomerSession();
   const [mode, setMode] = useState<"create" | "sign-in">("create");
-  const [fields, setFields] = useState({ fullName: "", email: "", password: "" });
+  const [fields, setFields] = useState({ fullName: "", phoneNumber: "", email: "", password: "" });
   const [errors, setErrors] = useState<AccountErrors>({});
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
@@ -40,6 +40,7 @@ export function AccountForm() {
           <section className="space-y-4 text-sm" aria-live="polite">
             {session.profileError ? <p className="text-sale" role="alert">{session.profileError}</p> : null}
             {!customer && !session.profileError ? <p role="status">جاري فتح الحساب…</p> : null}
+            {customer?.phoneNumber ? <p>الجوال <span dir="ltr" className="inline-block">{customer.phoneNumber}</span></p> : null}
             <p>
               البريد الإلكتروني <span dir="ltr" className="inline-block">{customer?.email || session.email}</span>
             </p>
@@ -85,7 +86,7 @@ export function AccountForm() {
       <h1 className="font-display text-4xl sm:text-5xl">انضمي إلى عالم <span dir="ltr">BELLA</span></h1>
       <p className="mt-3 max-w-xl text-sm text-muted">
         {mode === "create"
-          ? "أنشئي حساباً بالاسم والبريد وكلمة المرور. نحفظ اسمك وبريدك مع حسابكِ فقط."
+          ? "أنشئي حساباً بالاسم والجوال والبريد وكلمة المرور. نحفظ اسمك وجوالك وبريدك مع حسابكِ فقط."
           : "سجّلي الدخول بالبريد وكلمة المرور."}
       </p>
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,28rem)_1fr]">
@@ -105,6 +106,24 @@ export function AccountForm() {
             </label>
           ) : null}
           {errors.fullName ? <p className="text-sm text-sale" role="alert">{errors.fullName}</p> : null}
+          {mode === "create" ? (
+            <label className="block text-sm">
+              رقم الجوال
+              <input
+                id="account-phone"
+                name="phoneNumber"
+                type="tel"
+                dir="ltr"
+                autoComplete="tel"
+                inputMode="tel"
+                value={fields.phoneNumber}
+                onChange={(event) => setFields({ ...fields, phoneNumber: event.target.value })}
+                className={`${fieldClass} text-left`}
+                aria-invalid={Boolean(errors.phoneNumber)}
+              />
+            </label>
+          ) : null}
+          {errors.phoneNumber ? <p className="text-sm text-sale" role="alert">{errors.phoneNumber}</p> : null}
           <label className="block text-sm">
             البريد الإلكتروني
             <input
@@ -167,7 +186,7 @@ function AccountAside() {
     <aside className="h-fit rounded-lg border border-line bg-paper p-5 text-sm text-muted">
       <h2 className="font-display text-3xl text-ink">حسابكِ</h2>
       <ul className="mt-4 space-y-2">
-        <li>الاسم والبريد ووقت الدخول تُحفظ في حسابك.</li>
+        <li>الاسم والجوال والبريد ووقت الدخول تُحفظ في حسابك.</li>
         <li>كلمة المرور لا تُكتب في بيانات الحساب.</li>
         <li>متابعة الطلبات ليست متاحة بعد.</li>
       </ul>

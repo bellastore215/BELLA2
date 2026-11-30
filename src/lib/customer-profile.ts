@@ -1,9 +1,9 @@
 // Firestore document: customers/{uid}
-// uid, fullName, email, createdAt, lastLoginAt, provider
+// uid, fullName, email, phoneNumber, createdAt, lastLoginAt, provider
 
 export const customersCollection = "customers";
 
-export const customerFieldNames = ["uid", "fullName", "email", "createdAt", "lastLoginAt", "provider"] as const;
+export const customerFieldNames = ["uid", "fullName", "email", "phoneNumber", "createdAt", "lastLoginAt", "provider"] as const;
 
 export type CustomerField = (typeof customerFieldNames)[number];
 
@@ -13,6 +13,7 @@ export type CustomerProfile = {
   uid: string;
   fullName: string;
   email: string;
+  phoneNumber: string;
   provider: CustomerProvider;
 };
 
@@ -20,12 +21,13 @@ export type CustomerDocument<T> = {
   uid: string;
   fullName: string;
   email: string;
+  phoneNumber: string;
   createdAt: T;
   lastLoginAt: T;
   provider: CustomerProvider;
 };
 
-export type AccountField = "fullName" | "email" | "password";
+export type AccountField = "fullName" | "phoneNumber" | "email" | "password";
 
 export type AccountErrors = Partial<Record<AccountField, string>>;
 
@@ -43,11 +45,20 @@ export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
 }
 
-export function customerProfile(input: { uid: string; fullName: string; email: string }): CustomerProfile {
+export function normalizePhoneNumber(value: string): string {
+  return value.trim().replace(/[\s()-]/g, "");
+}
+
+export function isPalestinianMobile(value: string): boolean {
+  return /^05\d{8}$/.test(value) || /^\+(?:970|972)0?5\d{8}$/.test(value);
+}
+
+export function customerProfile(input: { uid: string; fullName: string; email: string; phoneNumber: string }): CustomerProfile {
   return {
     uid: input.uid,
     fullName: normalizeFullName(input.fullName),
     email: normalizeEmail(input.email),
+    phoneNumber: normalizePhoneNumber(input.phoneNumber),
     provider: "password",
   };
 }
@@ -57,6 +68,7 @@ export function buildCustomerCreate<T>(profile: CustomerProfile, timestamps: { c
     uid: profile.uid,
     fullName: profile.fullName,
     email: profile.email,
+    phoneNumber: profile.phoneNumber,
     createdAt: timestamps.createdAt,
     lastLoginAt: timestamps.lastLoginAt,
     provider: profile.provider,
@@ -86,16 +98,23 @@ function validatePassword(value: string, errors: AccountErrors) {
   return value;
 }
 
-export function registrationErrors(input: { fullName: string; email: string; password: string }): {
+function validatePhoneNumber(value: string, errors: AccountErrors) {
+  const phoneNumber = normalizePhoneNumber(value);
+  if (!isPalestinianMobile(phoneNumber)) errors.phoneNumber = "أدخل رقم جوال فلسطيني: 05xxxxxxxx أو +970 أو +972 متبوعاً بالجوال.";
+  return phoneNumber;
+}
+
+export function registrationErrors(input: { fullName: string; phoneNumber: string; email: string; password: string }): {
   errors: AccountErrors;
-  value?: { fullName: string; email: string; password: string };
+  value?: { fullName: string; phoneNumber: string; email: string; password: string };
 } {
   const errors: AccountErrors = {};
   const fullName = validateFullName(input.fullName, errors);
+  const phoneNumber = validatePhoneNumber(input.phoneNumber, errors);
   const email = validateEmail(input.email, errors);
   const password = validatePassword(input.password, errors);
   if (Object.keys(errors).length > 0) return { errors };
-  return { errors, value: { fullName, email, password } };
+  return { errors, value: { fullName, phoneNumber, email, password } };
 }
 
 export function signInErrors(input: { email: string; password: string }): {

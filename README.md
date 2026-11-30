@@ -32,10 +32,10 @@ npm run dev
 
 ```
 customers/{uid}
-  uid, fullName, email, createdAt, lastLoginAt, provider
+  uid, fullName, email, phoneNumber, createdAt, lastLoginAt, provider
 ```
 
-`provider` قيمته `password`. كلمة المرور تبقى في Firebase Auth ولا تُكتب في المستند. تسجيل الدخول يحدّث `lastLoginAt` فقط، وإن لم يوجد المستند يُنشأ بالاسم «عميل بيلا». القواعد في `firestore.rules` تسمح للعميلة بقراءة مستندها وإنشائه، وبتعديل وقت الدخول فقط.
+`phoneNumber` جوال فلسطيني: `05` ثم ثمانية أرقام، أو `+970` أو `+972`. `provider` قيمته `password`. كلمة المرور تبقى في Firebase Auth ولا تُكتب في المستند. تسجيل الدخول يحدّث `lastLoginAt` فقط. القواعد في `firestore.rules` تسمح للعميلة بقراءة مستندها وإنشائه، وبتعديل وقت الدخول فقط.
 
 `firebase.json` و `.firebaserc` يخصّان قواعد Firestore للمشروع `bella-perfum-fd0c0`. نشر القواعد يستبدل قواعد المشروع الحالية:
 

@@ -105,7 +105,7 @@ async function runWrite(action: () => Promise<CustomerResult>): Promise<Customer
   }
 }
 
-export function registerCustomer(input: { fullName: string; email: string; password: string }) {
+export function registerCustomer(input: { fullName: string; phoneNumber: string; email: string; password: string }) {
   return runWrite(() => registerWithPassword(input));
 }
 
