@@ -26,9 +26,9 @@ export function Header() {
             {menu ? <IconClose className="h-5 w-5" /> : <IconMenu className="h-5 w-5" />}
           </button>
           <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
-            <Link href="/catalog" className="inline-flex min-h-11 items-center text-sm hover:text-rose">{t.navShop}</Link>
-            <Link href="/about" className="inline-flex min-h-11 items-center text-sm hover:text-rose">{t.navAbout}</Link>
-            <Link href="/account" className="inline-flex min-h-11 items-center text-sm hover:text-rose">حسابي</Link>
+            <Link href="/catalog" className="inline-flex min-h-11 items-center text-sm hover:text-gold">{t.navShop}</Link>
+            <Link href="/about" className="inline-flex min-h-11 items-center text-sm hover:text-gold">{t.navAbout}</Link>
+            <Link href="/account" className="inline-flex min-h-11 items-center text-sm hover:text-gold">حسابي</Link>
           </nav>
         </div>
         <Link href="/" dir="ltr" className="font-display inline-flex h-11 items-center px-2 text-xl tracking-[0.22em]">BELLA</Link>
@@ -46,7 +46,7 @@ export function Header() {
           </Link>
           <button type="button" className="relative inline-flex h-11 w-11 items-center justify-center" aria-label={`${t.cartLabel} (${count})`} onClick={() => setOpen(true)}>
             <IconBag className="h-5 w-5" />
-            <span aria-live="polite" className="absolute top-1 end-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose px-1 text-[10px] text-white">{count}</span>
+            <span aria-live="polite" className="absolute top-1 end-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[10px] text-ivory">{count}</span>
           </button>
         </div>
       </div>
@@ -69,7 +69,7 @@ export function Header() {
 
 function LocaleButton({ locale, value, setLocale, children }: { locale: Locale; value: Locale; setLocale: (locale: Locale) => void; children: React.ReactNode }) {
   return (
-    <button type="button" className={`h-11 min-w-11 px-2 text-sm ${locale === value ? "bg-rose text-white" : ""}`} aria-pressed={locale === value} onClick={() => setLocale(value)}>
+    <button type="button" className={`h-11 min-w-11 px-2 text-sm ${locale === value ? "bg-ink text-ivory" : ""}`} aria-pressed={locale === value} onClick={() => setLocale(value)}>
       {children}
     </button>
   );

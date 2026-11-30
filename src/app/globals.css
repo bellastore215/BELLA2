@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --ivory: #f7e7ec;
-  --ivory-deep: #f3d5de;
-  --paper: #fff8f9;
-  --ink: #1c1216;
-  --muted: #6d565d;
-  --line: rgba(92, 42, 56, 0.14);
-  --gold: #8d4a5e;
-  --rose: #b85c74;
-  --black: #1c1216;
+  --ivory: #f7f3eb;
+  --ivory-deep: #efe6d4;
+  --sand: #f3eadc;
+  --paper: #fbf8f3;
+  --ink: #2a2622;
+  --muted: #6f675e;
+  --line: rgba(42, 38, 34, 0.14);
+  --gold: #9a7b45;
+  --rose: #9a7b45;
+  --sale: #9d2b32;
+  --black: #2a2622;
   --background: var(--ivory);
   --foreground: var(--ink);
 }
@@ -17,12 +19,14 @@
 @theme inline {
   --color-ivory: var(--ivory);
   --color-ivory-deep: var(--ivory-deep);
+  --color-sand: var(--sand);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-gold: var(--gold);
   --color-rose: var(--rose);
+  --color-sale: var(--sale);
   --color-black: var(--black);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -33,7 +37,18 @@
 
 * { box-sizing: border-box; }
 
-html { overflow-x: clip; color-scheme: light; scroll-behavior: smooth; }
+html, body { overflow-x: hidden; max-width: 100%; }
+html { color-scheme: light; scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 body {
   margin: 0;
@@ -60,7 +75,7 @@ html[lang="ar"] .font-display { font-family: var(--font-arabic), serif; font-wei
 }
 html[lang="ar"] .eyebrow { letter-spacing: 0.02em; text-transform: none; font-size: 0.92rem; }
 
-.shell { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+.shell { width: min(1120px, calc(100% - 2rem)); max-width: 100%; margin-inline: auto; }
 
 .btn {
   display: inline-flex;
@@ -75,8 +90,8 @@ html[lang="ar"] .eyebrow { letter-spacing: 0.02em; text-transform: none; font-si
   text-transform: uppercase;
 }
 html[lang="ar"] .btn { letter-spacing: 0.02em; text-transform: none; font-size: 1rem; }
-.btn-solid { background: var(--rose); color: #fff; }
-.btn-solid:hover { background: #94485d; }
+.btn-solid { background: var(--ink); color: var(--ivory); }
+.btn-solid:hover { background: #161310; }
 .btn-solid:disabled { opacity: 0.6; }
 .btn-line { border: 1px solid currentColor; background: transparent; }
 .btn-line:hover { background: var(--black); color: var(--ivory); }

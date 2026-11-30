@@ -26,6 +26,23 @@ export type Messages = {
   footerNote: string;
   footerShop: string;
   footerPolicies: string;
+  heroTitle: string;
+  heroBody: string;
+  wasPrice: string;
+  offBadge: string;
+  cartUpdated: string;
+  cartRemoved: string;
+  continueShopping: string;
+  summarySubtotal: string;
+  summaryDiscount: string;
+  summaryShipping: string;
+  summaryShippingLater: string;
+  summaryTotal: string;
+  colProduct: string;
+  colName: string;
+  colPrice: string;
+  colQty: string;
+  colSubtotal: string;
 };
 
 export const messages: Record<Locale, Messages> = {
@@ -51,10 +68,27 @@ export const messages: Record<Locale, Messages> = {
     cartEmptyBody: "Items stay in this browser. Nothing is purchased.",
     remove: "Remove",
     cartNote: "Sample ILS prices. No payment and no order is sent.",
-    checkoutContinue: "Continue to complete the order",
+    checkoutContinue: "Proceed to checkout",
     footerNote: "Bella is a preview store. Prices are display-only. No payment and no order is placed.",
     footerShop: "Shop",
     footerPolicies: "Policies",
+    heroTitle: "Affordable luxury",
+    heroBody: "Decants in 20, 30, and 40 ml, so a familiar fragrance can fit the day.",
+    wasPrice: "Original price",
+    offBadge: "20% OFF",
+    cartUpdated: "Quantity updated",
+    cartRemoved: "Removed from cart",
+    continueShopping: "Continue shopping",
+    summarySubtotal: "Subtotal",
+    summaryDiscount: "Discount 20%",
+    summaryShipping: "Shipping",
+    summaryShippingLater: "Determined when delivery is arranged",
+    summaryTotal: "Total",
+    colProduct: "Product",
+    colName: "Item Name",
+    colPrice: "Price",
+    colQty: "Quantity",
+    colSubtotal: "Subtotal",
   },
   ar: {
     logo: "بيلا",
@@ -82,6 +116,23 @@ export const messages: Record<Locale, Messages> = {
     footerNote: "بيلا واجهة متجر للمعاينة. الأسعار للعرض فقط. لا يوجد دفع ولا يُنشأ أي طلب.",
     footerShop: "التسوق",
     footerPolicies: "السياسات",
+    heroTitle: "فخامة في المتناول",
+    heroBody: "ديكَنتات بأحجام ٢٠ و٣٠ و٤٠ مل، لعطر مألوف يناسب يومك.",
+    wasPrice: "السعر قبل الخصم",
+    offBadge: "20% OFF",
+    cartUpdated: "تم تحديث الكمية",
+    cartRemoved: "أُزيل من السلة",
+    continueShopping: "متابعة التسوق",
+    summarySubtotal: "المجموع الفرعي",
+    summaryDiscount: "خصم ٢٠٪",
+    summaryShipping: "التوصيل",
+    summaryShippingLater: "تُحدَّد عند ترتيب التوصيل",
+    summaryTotal: "الإجمالي",
+    colProduct: "المنتج",
+    colName: "اسم المنتج",
+    colPrice: "السعر",
+    colQty: "الكمية",
+    colSubtotal: "المجموع",
   },
 };
 

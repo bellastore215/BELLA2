@@ -23,10 +23,10 @@ export function MobileBottomNavigation() {
           const bag = item.label === "السلة";
           return (
             <li key={item.label}>
-              <Link href={item.href} aria-current={item.active ? "page" : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] ${item.active ? "text-rose" : "text-ink"}`}>
+              <Link href={item.href} aria-current={item.active ? "page" : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] ${item.active ? "text-gold" : "text-ink"}`}>
                 <span className="relative">
                   <Icon className="h-5 w-5" />
-                  {bag ? <span className="absolute -top-1.5 -end-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[9px] text-white">{count}</span> : null}
+                  {bag ? <span className="absolute -top-1.5 -end-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[9px] text-ivory">{count}</span> : null}
                 </span>
                 <span>{item.label}</span>
               </Link>

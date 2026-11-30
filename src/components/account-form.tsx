@@ -33,11 +33,11 @@ export function AccountForm() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,28rem)_1fr]">
         <form className="space-y-4" onSubmit={onSubmit} noValidate>
           <label className="block text-sm">الاسم الكامل<input id="account-name" value={fields.name} onChange={(event) => setFields({ ...fields, name: event.target.value })} className="mt-2 h-12 w-full rounded-md border border-line bg-paper px-3" /></label>
-          {errors.name ? <p className="text-sm text-rose" role="alert">{errors.name}</p> : null}
+          {errors.name ? <p className="text-sm text-sale" role="alert">{errors.name}</p> : null}
           <label className="block text-sm">رقم الجوال<input id="account-phone" value={fields.phone} onChange={(event) => setFields({ ...fields, phone: event.target.value })} className="mt-2 h-12 w-full rounded-md border border-line bg-paper px-3" /></label>
-          {errors.phone ? <p className="text-sm text-rose" role="alert">{errors.phone}</p> : null}
+          {errors.phone ? <p className="text-sm text-sale" role="alert">{errors.phone}</p> : null}
           <label className="block text-sm">البريد الإلكتروني (اختياري)<input id="account-email" value={fields.email} onChange={(event) => setFields({ ...fields, email: event.target.value })} className="mt-2 h-12 w-full rounded-md border border-line bg-paper px-3" /></label>
-          {errors.email ? <p className="text-sm text-rose" role="alert">{errors.email}</p> : null}
+          {errors.email ? <p className="text-sm text-sale" role="alert">{errors.email}</p> : null}
           {notice ? <p className="rounded-lg border border-line px-4 py-3 text-sm" role="status">{notice}</p> : null}
           <button type="submit" className="btn btn-solid" disabled={pending}>إنشاء حساب</button>
           <p><Link href="/checkout" className="text-sm underline">المتابعة كزائرة</Link></p>
