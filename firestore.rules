@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.email is string;
+    }
+
+    function customerShape(uid) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['uid', 'fullName', 'email', 'phoneNumber', 'createdAt', 'lastLoginAt', 'provider'])
+        && data.uid == uid
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 80
+        && data.email is string
+        && data.email == request.auth.token.email
+        && data.email.size() <= 120
+        && data.phoneNumber is string
+        && (data.phoneNumber.matches('05[0-9]{8}') || data.phoneNumber.matches('\\+(970|972)0?5[0-9]{8}'))
+        && data.provider == 'password'
+        && data.createdAt == request.time
+        && data.lastLoginAt == request.time;
+    }
+
+    match /customers/{uid} {
+      allow get: if signedIn(uid);
+      allow list: if false;
+      allow create: if signedIn(uid) && customerShape(uid);
+      allow update: if signedIn(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt'])
+        && request.resource.data.lastLoginAt == request.time;
+      allow delete: if false;
+    }
+  }
+}
