@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --ivory: #f7f3eb;
-  --ivory-deep: #efe6d4;
-  --sand: #f3eadc;
-  --paper: #fbf8f3;
-  --ink: #2a2622;
-  --muted: #6f675e;
-  --line: rgba(42, 38, 34, 0.14);
-  --gold: #9a7b45;
-  --rose: #9a7b45;
+  --ivory: #f7e7ec;
+  --ivory-deep: #f3d5de;
+  --sand: #f8e4ea;
+  --paper: #fff8f9;
+  --ink: #1c1216;
+  --muted: #6d565d;
+  --line: rgba(92, 42, 56, 0.14);
+  --gold: #8d4a5e;
+  --rose: #b85c74;
   --sale: #9d2b32;
-  --black: #2a2622;
+  --black: #1c1216;
   --background: var(--ivory);
   --foreground: var(--ink);
 }
@@ -90,8 +90,8 @@ html[lang="ar"] .eyebrow { letter-spacing: 0.02em; text-transform: none; font-si
   text-transform: uppercase;
 }
 html[lang="ar"] .btn { letter-spacing: 0.02em; text-transform: none; font-size: 1rem; }
-.btn-solid { background: var(--ink); color: var(--ivory); }
-.btn-solid:hover { background: #161310; }
+.btn-solid { background: var(--rose); color: #fff; }
+.btn-solid:hover { background: #94485d; }
 .btn-solid:disabled { opacity: 0.6; }
 .btn-line { border: 1px solid currentColor; background: transparent; }
 .btn-line:hover { background: var(--black); color: var(--ivory); }

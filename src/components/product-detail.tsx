@@ -30,7 +30,7 @@ export function ProductDetail({ product }: { product: Product }) {
       <div>
         <p className="eyebrow">{brandName(product.brand, locale)}</p>
         <h1 dir="ltr" className="font-display mt-2 text-5xl">{product.name}</h1>
-        <p className="mt-3 text-sm text-gold">{t.decant}</p>
+        <p className="mt-3 text-sm text-rose">{t.decant}</p>
         <p className="mt-4 text-muted">{locale === "ar" ? product.profileAr : product.profile}</p>
         <div className="mt-6">
           <PriceTag shekels={product.prices[size]} wasLabel={t.wasPrice} prominent />
@@ -44,7 +44,7 @@ export function ProductDetail({ product }: { product: Product }) {
               role="radio"
               aria-checked={option === size}
               dir="ltr"
-              className={`min-h-11 min-w-20 rounded-sm border px-3 ${option === size ? "border-ink bg-ink text-ivory" : "border-line"}`}
+              className={`min-h-11 min-w-20 rounded-sm border px-3 ${option === size ? "border-rose bg-rose text-white" : "border-line"}`}
               onClick={() => setSize(option)}
             >
               {option} ml
@@ -54,7 +54,7 @@ export function ProductDetail({ product }: { product: Product }) {
         <button type="button" className="btn btn-solid mt-8" onClick={() => addItem({ slug: product.slug, size })}>
           {t.addToCart}
         </button>
-        <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm text-gold">{note}</p>
+        <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm text-rose">{note}</p>
         <p className="mt-4 max-w-md text-sm text-muted">
           تسوّقي براحتك، وأنشئي حساب <span dir="ltr">BELLA</span> لتسهيل طلباتك القادمة.{" "}
           <Link href="/account" className="text-ink underline">إنشاء حساب اختياري</Link>

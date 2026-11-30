@@ -3,7 +3,7 @@ import { IconShield } from "@/components/icons";
 export function DeliveryNote({ short = false }: { short?: boolean }) {
   return (
     <div className="flex gap-3 bg-sand px-3 py-3 text-sm">
-      <IconShield className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+      <IconShield className="mt-0.5 h-5 w-5 shrink-0 text-rose" />
       <div>
         <p>يمكنك التحقق من طلبك قبل الاستلام</p>
         {short ? null : (
@@ -19,11 +19,11 @@ export function DeliveryNote({ short = false }: { short?: boolean }) {
 
 export function CodChoice() {
   return (
-    <div className="border border-gold bg-sand p-4">
+    <div className="border border-rose bg-sand p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <input id="payment-cod" type="radio" name="payment" value="cod" checked onChange={() => undefined} className="h-4 w-4 accent-[#9a7b45]" />
+        <input id="payment-cod" type="radio" name="payment" value="cod" checked onChange={() => undefined} className="h-4 w-4 accent-[#b85c74]" />
         <label htmlFor="payment-cod">الدفع عند الاستلام (COD)</label>
-        <span className="rounded-full bg-paper px-2 py-1 text-xs text-gold">الخيار المفضل</span>
+        <span className="rounded-full bg-paper px-2 py-1 text-xs text-rose">الخيار المفضل</span>
       </div>
       <p className="mt-2 text-sm">ادفعي عند استلام طلبك</p>
     </div>

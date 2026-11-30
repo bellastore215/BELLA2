@@ -63,5 +63,5 @@ export function CatalogView() {
 }
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" aria-pressed={active} onClick={onClick} className={`min-h-11 shrink-0 rounded-md border px-4 text-sm ${active ? "border-black bg-black text-ivory" : "border-line bg-paper"}`}>{children}</button>;
+  return <button type="button" aria-pressed={active} onClick={onClick} className={`min-h-11 shrink-0 rounded-md border px-4 text-sm ${active ? "border-rose bg-rose text-white" : "border-line bg-paper"}`}>{children}</button>;
 }
