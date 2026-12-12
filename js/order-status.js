@@ -1,4 +1,4 @@
-/* Shared order status workflow for أثير admin + checkout. */
+/* Shared order status workflow for ELORA admin + checkout. */
 (function () {
   var ORDER_STATUSES = [
     { id: "new", labelAr: "جديد", aliases: [] },

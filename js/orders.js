@@ -1,4 +1,4 @@
-/* COD order persistence + admin status updates for أثير. */
+/* COD order persistence + admin status updates for ELORA. */
 (function () {
   var MAX_LINES = 20;
   var Status = window.AtharOrderStatus;

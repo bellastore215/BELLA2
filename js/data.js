@@ -157,7 +157,7 @@
 
   window.PerfumeData = {
     store: {
-      name: "أثير",
+      name: "ELORA",
       currencyLabel: "₪",
       currencyCode: "ILS",
       contact: null,

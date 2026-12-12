@@ -1,4 +1,4 @@
-# أثير (Athar) — متجر عطور + بوابة إدارة
+# ELORA — متجر عطور + بوابة إدارة
 
 Static Arabic RTL perfume store (HTML/CSS/JS SPA) for Firebase project `fatima-b9f03` (Spark).
 
@@ -9,7 +9,7 @@ Admin (after hosting deploy): https://fatima-b9f03.web.app/admin/
 ## Stack
 
 - Storefront SPA (`index.html` + `js/` + `css/`)
-- Admin portal (`admin/`) — RTL Arabic, Athar identity
+- Admin portal (`admin/`) — RTL Arabic, ELORA identity
 - Firebase Auth (Email/Password + Google when enabled)
 - Cloud Firestore + Storage (product images)
 - Spark plan — **no Cloud Functions** (periodic reports are manual-only)

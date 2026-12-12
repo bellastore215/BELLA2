@@ -768,7 +768,7 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "athar-report.csv";
+    a.download = "elora-report.csv";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -791,7 +791,7 @@
         '<button type="button" class="btn btn-ghost" data-export-csv>تصدير CSV</button>' +
         '<button type="button" class="btn btn-ghost" data-print-report>طباعة</button>' +
       "</div>" +
-      '<p class="print-only"><strong>تقرير أثير</strong> — ' + escapeHtml(formatDate(Date.now())) + "</p>" +
+      '<p class="print-only"><strong>تقرير ELORA</strong> — ' + escapeHtml(formatDate(Date.now())) + "</p>" +
       reportMetricsHtml(m) +
       '<div class="detail-grid">' +
         '<section class="panel"><div class="panel-head"><h2 class="panel-title">الأكثر مبيعاً</h2></div>' +
