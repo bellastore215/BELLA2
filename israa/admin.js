@@ -603,7 +603,12 @@ document.getElementById("login").onsubmit = async (event) => {
   statusEl.textContent = "جاري التحقق…";
   statusEl.className = "";
   try {
-    await signInWithEmailAndPassword(auth, event.currentTarget.email.value.trim(), event.currentTarget.password.value);
+    const email = event.currentTarget.email.value.trim();
+    const password = event.currentTarget.password.value;
+    if (!auth.currentUser || auth.currentUser.email !== email) {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+    await enter(auth.currentUser);
   } catch (error) {
     statusEl.textContent = "تعذر تسجيل الدخول. تحققي من البريد وكلمة المرور.";
     statusEl.className = "bad";
