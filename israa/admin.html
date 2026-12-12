@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#4a1030" />
+  <title>إدارة دار العبير · إسراء</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <main id="gate" class="gate">
+    <form id="login" class="panel">
+      <p class="mark">دار العبير</p>
+      <h1>دخول الإدارة</h1>
+      <p class="muted">هذه الصفحة للمديرين فقط. حساب الزبون لا يفتح لوحة التحكم، والصلاحية تُمنح يدوياً في Firebase ضمن admins/{uid}.</p>
+      <label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required /></label>
+      <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required /></label>
+      <p id="gate-status" role="status"></p>
+      <button class="primary" type="submit">دخول</button>
+      <p><a id="store-link" href="index.html">العودة إلى المتجر</a></p>
+    </form>
+  </main>
+  <div id="shell" class="shell" hidden>
+    <aside class="side" id="side">
+      <p class="mark">دار العبير</p>
+      <p class="muted">إدارة متجر إسراء</p>
+      <nav>
+        <button type="button" data-section="overview" class="active">نظرة عامة</button>
+        <button type="button" data-section="orders">الطلبات</button>
+        <button type="button" data-section="products">المنتجات</button>
+        <button type="button" data-section="customers">الزبائن</button>
+        <button type="button" data-section="reports">تقارير المبيعات</button>
+      </nav>
+      <button type="button" id="sign-out" class="quiet">تسجيل الخروج</button>
+    </aside>
+    <section class="main">
+      <header class="top">
+        <button type="button" id="menu" class="quiet">القائمة</button>
+        <h1 id="title">نظرة عامة</h1>
+      </header>
+      <div id="content"></div>
+    </section>
+  </div>
+  <script src="catalog.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

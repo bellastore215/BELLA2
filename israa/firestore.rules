@@ -1,0 +1,249 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function productPath(id) {
+      return /databases/$(database)/documents/products/$(id);
+    }
+
+    function productDoc(id) {
+      return exists(productPath(id)) ? get(productPath(id)).data : null;
+    }
+
+    function knownFallback(id) {
+      return id == "miss-dior" || id == "diamonds" || id == "acqua" || id == "gucci-no3";
+    }
+
+    function available(id) {
+      let data = productDoc(id);
+      return data != null ? (data.active == true && data.deleted != true) : knownFallback(id);
+    }
+
+    function fallbackPrice(id, ml) {
+      return id == "miss-dior" && ml == 30 ? 138
+        : id == "miss-dior" && ml == 40 ? 176
+        : id == "diamonds" && ml == 30 ? 118
+        : id == "diamonds" && ml == 40 ? 152
+        : id == "acqua" && ml == 30 ? 112
+        : id == "acqua" && ml == 40 ? 146
+        : id == "gucci-no3" && ml == 30 ? 176
+        : id == "gucci-no3" && ml == 40 ? 228
+        : -1;
+    }
+
+    function fallbackName(id) {
+      return id == "miss-dior" ? "Miss Dior Chérie"
+        : id == "diamonds" ? "Diamonds"
+        : id == "acqua" ? "Acqua di Giò"
+        : id == "gucci-no3" ? "N°3"
+        : "";
+    }
+
+    function fallbackBrand(id) {
+      return id == "miss-dior" ? "Dior"
+        : id == "diamonds" ? "Emporio Armani"
+        : id == "acqua" ? "Giorgio Armani"
+        : id == "gucci-no3" ? "Gucci"
+        : "";
+    }
+
+    function trustedPrice(id, ml) {
+      let data = productDoc(id);
+      return data != null ? data.prices[string(ml)] : fallbackPrice(id, ml);
+    }
+
+    function trustedName(id) {
+      let data = productDoc(id);
+      return data != null ? data.name : fallbackName(id);
+    }
+
+    function trustedBrand(id) {
+      let data = productDoc(id);
+      return data != null ? data.brand : fallbackBrand(id);
+    }
+
+    function lineOk(line) {
+      return line.keys().hasOnly(["id", "brand", "name", "ml", "qty", "unitPrice"])
+        && line.id is string
+        && line.ml in [30, 40, 50]
+        && available(line.id)
+        && line.qty is int
+        && line.qty >= 1
+        && line.qty <= 9
+        && line.unitPrice is int
+        && line.unitPrice == trustedPrice(line.id, line.ml)
+        && line.unitPrice > 0
+        && line.name == trustedName(line.id)
+        && line.brand == trustedBrand(line.id);
+    }
+
+    function linesOk(lines) {
+      return lines is list
+        && lines.size() >= 1
+        && lines.size() <= 12
+        && (lines.size() < 1 || lineOk(lines[0]))
+        && (lines.size() < 2 || lineOk(lines[1]))
+        && (lines.size() < 3 || lineOk(lines[2]))
+        && (lines.size() < 4 || lineOk(lines[3]))
+        && (lines.size() < 5 || lineOk(lines[4]))
+        && (lines.size() < 6 || lineOk(lines[5]))
+        && (lines.size() < 7 || lineOk(lines[6]))
+        && (lines.size() < 8 || lineOk(lines[7]))
+        && (lines.size() < 9 || lineOk(lines[8]))
+        && (lines.size() < 10 || lineOk(lines[9]))
+        && (lines.size() < 11 || lineOk(lines[10]))
+        && (lines.size() < 12 || lineOk(lines[11]));
+    }
+
+    function lineSum(line) {
+      return line.unitPrice * line.qty;
+    }
+
+    function goodsOf(lines) {
+      return (lines.size() > 0 ? lineSum(lines[0]) : 0)
+        + (lines.size() > 1 ? lineSum(lines[1]) : 0)
+        + (lines.size() > 2 ? lineSum(lines[2]) : 0)
+        + (lines.size() > 3 ? lineSum(lines[3]) : 0)
+        + (lines.size() > 4 ? lineSum(lines[4]) : 0)
+        + (lines.size() > 5 ? lineSum(lines[5]) : 0)
+        + (lines.size() > 6 ? lineSum(lines[6]) : 0)
+        + (lines.size() > 7 ? lineSum(lines[7]) : 0)
+        + (lines.size() > 8 ? lineSum(lines[8]) : 0)
+        + (lines.size() > 9 ? lineSum(lines[9]) : 0)
+        + (lines.size() > 10 ? lineSum(lines[10]) : 0)
+        + (lines.size() > 11 ? lineSum(lines[11]) : 0);
+    }
+
+    function feeFor(city, goods) {
+      return city.matches(".*غزة.*") ? -1
+        : goods >= 250 ? 0
+        : (city.matches(".*القدس.*") || city.matches(".*أريحا.*")) ? 30
+        : city.matches(".*رام الله.*") ? 20
+        : 25;
+    }
+
+    function textOk(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    function validNewOrder() {
+      let data = request.resource.data;
+      let goods = goodsOf(data.lines);
+      let fee = feeFor(data.city, goods);
+      return data.keys().hasOnly([
+          "customerUid", "customerName", "customerPhone", "city", "customerAddress",
+          "payment", "lines", "goodsTotal", "deliveryFee", "total", "status",
+          "createdAt", "updatedAt"
+        ])
+        && linesOk(data.lines)
+        && textOk(data.customerName, 1, 80)
+        && textOk(data.customerPhone, 8, 20)
+        && textOk(data.city, 1, 40)
+        && textOk(data.customerAddress, 1, 200)
+        && data.payment == "cod"
+        && data.status == "pending"
+        && fee != -1
+        && data.goodsTotal == goods
+        && data.deliveryFee == fee
+        && data.total == goods + fee
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && (
+          (request.auth == null && data.customerUid == null)
+          || (signedIn() && data.customerUid == request.auth.uid)
+        );
+    }
+
+    function statusStep(from, to) {
+      return (from == "pending" && to == "confirmed")
+        || (from == "confirmed" && to == "preparing")
+        || (from == "preparing" && to == "out_for_delivery")
+        || (from == "out_for_delivery" && to == "delivered")
+        || ((from == "pending" || from == "confirmed" || from == "preparing" || from == "out_for_delivery") && to == "cancelled");
+    }
+
+    function customerFields() {
+      return ["uid", "email", "fullName", "phoneNumber", "photoURL", "authProvider", "createdAt", "updatedAt"];
+    }
+
+    function priceOk(value) {
+      return value is int && value > 0 && value < 10000;
+    }
+
+    function sizePriceOk(prices, key) {
+      return !(key in prices) || priceOk(prices[key]);
+    }
+
+    function productOk(id) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(["id", "brand", "name", "blurb", "image", "active", "deleted", "prices", "updatedAt"])
+        && data.id == id
+        && id.matches("^[a-z0-9-]{2,40}$")
+        && textOk(data.name, 1, 80)
+        && textOk(data.brand, 1, 80)
+        && textOk(data.blurb, 1, 400)
+        && data.image is string
+        && data.image.size() <= 1000
+        && data.active is bool
+        && data.deleted is bool
+        && data.updatedAt == request.time
+        && data.prices.keys().hasOnly(["30", "40", "50"])
+        && data.prices.keys().size() >= 1
+        && sizePriceOk(data.prices, "30")
+        && sizePriceOk(data.prices, "40")
+        && sizePriceOk(data.prices, "50");
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /customers/{uid} {
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(customerFields())
+        && request.resource.data.uid == uid
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.authProvider in ["password", "google.com"]
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (!("fullName" in request.resource.data) || textOk(request.resource.data.fullName, 1, 80))
+        && (!("phoneNumber" in request.resource.data) || textOk(request.resource.data.phoneNumber, 1, 40))
+        && (!("photoURL" in request.resource.data) || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 500));
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["email", "fullName", "phoneNumber", "photoURL", "authProvider", "updatedAt"])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.get("uid", resource.data.get("uid", uid)) == resource.data.get("uid", uid);
+      allow delete: if false;
+    }
+
+    match /products/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && productOk(id);
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isAdmin() || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow list: if isAdmin() || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow create: if validNewOrder();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "updatedAt"])
+        && request.resource.data.updatedAt == request.time
+        && statusStep(resource.data.status, request.resource.data.status);
+      allow delete: if false;
+    }
+  }
+}
