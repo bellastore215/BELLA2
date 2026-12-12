@@ -28,3 +28,20 @@ export function getFirebaseAuth(): Auth {
 export function getFirebaseDb(): Firestore {
   return getFirestore(getFirebaseApp());
 }
+
+const adminAppName = "bella-admin";
+
+export function getAdminApp(): FirebaseApp {
+  const existing = getApps().find((app) => app.name === adminAppName);
+  if (existing) return existing;
+  if (!isFirebaseConfigured()) throw new Error("Firebase web config is missing");
+  return initializeApp(firebaseConfig, adminAppName);
+}
+
+export function getAdminAuth(): Auth {
+  return getAuth(getAdminApp());
+}
+
+export function getAdminDb(): Firestore {
+  return getFirestore(getAdminApp());
+}
