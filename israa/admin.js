@@ -36,6 +36,10 @@ let ordersError = "";
 let customersError = "";
 let ordersReady = false;
 let customersReady = false;
+let reportPeriod = "30";
+let reportFrom = "";
+let reportTo = "";
+const REPORT_ZONE = "Asia/Jerusalem";
 let stopOrders = null;
 let stopCustomers = null;
 let stopProducts = null;
@@ -63,8 +67,45 @@ function showApp() {
   render();
 }
 
-function salesOrders() {
-  return orders.filter((order) => order.status !== "cancelled");
+function salesOrders(list = orders) {
+  return list.filter((order) => order.status !== "cancelled");
+}
+
+function ymdInZone(date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: REPORT_ZONE, year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(date);
+}
+
+function addDays(ymd, days) {
+  const [year, month, day] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
+function orderTime(order) {
+  const value = order.createdAt;
+  if (!value) return null;
+  const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function reportRange(now = new Date()) {
+  const today = ymdInZone(now);
+  if (reportPeriod === "all") return { from: "", to: "" };
+  if (reportPeriod === "today") return { from: today, to: today };
+  if (reportPeriod === "7") return { from: addDays(today, -6), to: today };
+  if (reportPeriod === "30") return { from: addDays(today, -29), to: today };
+  if (reportPeriod === "month") return { from: `${today.slice(0, 8)}01`, to: today };
+  return { from: reportFrom, to: reportTo };
+}
+
+function inReportPeriod(order) {
+  const range = reportRange();
+  if (!range.from && !range.to) return true;
+  if (!range.from || !range.to || range.from > range.to) return false;
+  const stamp = orderTime(order);
+  if (!stamp) return false;
+  return ymdInZone(stamp) >= range.from && ymdInZone(stamp) <= range.to;
 }
 
 function sum(list) {
@@ -289,9 +330,13 @@ function unitsOf(order, match) {
 function renderReports() {
   if (!ordersReady) return `<p>جاري تحميل الطلبات…</p>`;
   if (ordersError) return `<p class="bad">${esc(ordersError)}</p>`;
-  const included = salesOrders();
-  const cancelledCount = orders.length - included.length;
-  const delivered = orders.filter((order) => order.status === "delivered");
+  const range = reportRange();
+  const customBroken = reportPeriod === "custom" && (!range.from || !range.to || range.from > range.to);
+  const periodOrders = customBroken ? [] : orders.filter(inReportPeriod);
+  const included = salesOrders(periodOrders);
+  const cancelledCount = periodOrders.filter((order) => order.status === "cancelled").length;
+  const delivered = periodOrders.filter((order) => order.status === "delivered");
+  const periodLabel = range.from && range.to ? `${range.from} → ${range.to}` : "كل الفترات";
   const orderValue = sum(included);
   const aov = included.length ? orderValue / included.length : null;
   const sizeRows = [30, 40, 50].map((ml) => {
@@ -318,11 +363,26 @@ function renderReports() {
   const products = [...productMap.values()].sort((a, b) => b.units - a.units || b.value - a.value);
   const maxUnits = Math.max(...products.map((item) => item.units), 1);
   const customerRows = customers.map((person) => {
-    const history = ordersFor(person).filter((order) => order.status !== "cancelled");
+    const history = ordersFor(person).filter((order) => order.status !== "cancelled" && inReportPeriod(order));
     return { name: customerName(person, history) || person.email || "—", count: history.length };
   }).filter((row) => row.count > 0).sort((a, b) => b.count - a.count);
   const repeatRows = customerRows.filter((row) => row.count >= 2);
-  return `<p class="muted">تشمل التقارير الطلبات بحالات Pending وConfirmed وPreparing وOut for Delivery وDelivered. الطلب الملغى خارج العد. Total Order Value هو مجموع قيمة الطلب المستحقة عند الاستلام، وAOV = هذه القيمة ÷ عدد هذه الطلبات. المبلغ المقبوض يظهر فقط للطلبات Delivered ولا يدخل في المتوسط.</p>
+  const periods = [
+    ["today", "اليوم"],
+    ["7", "آخر 7 أيام"],
+    ["30", "آخر 30 يوماً"],
+    ["month", "هذا الشهر"],
+    ["custom", "من تاريخ إلى تاريخ"],
+    ["all", "كل الفترات"]
+  ].map(([value, label]) => `<option value="${value}" ${reportPeriod === value ? "selected" : ""}>${label}</option>`).join("");
+  const reportHead = `<p class="muted">الفترة ${esc(periodLabel)} بتوقيت القدس، مثل تاريخ الطلب في اللوحة. تشمل التقارير الطلبات بحالات Pending وConfirmed وPreparing وOut for Delivery وDelivered. الطلب الملغى خارج العد. Total Order Value هو مجموع قيمة الطلب المستحقة عند الاستلام، وAOV = هذه القيمة ÷ عدد هذه الطلبات. المبلغ المقبوض يظهر فقط للطلبات Delivered ولا يدخل في المتوسط.</p>
+    <div class="toolbar">
+      <select id="report-period">${periods}</select>
+      <label>من<input id="report-from" type="date" value="${esc(reportPeriod === "custom" ? reportFrom : range.from)}" ${reportPeriod === "custom" ? "" : "disabled"} /></label>
+      <label>إلى<input id="report-to" type="date" value="${esc(reportPeriod === "custom" ? reportTo : range.to)}" ${reportPeriod === "custom" ? "" : "disabled"} /></label>
+    </div>`;
+  if (customBroken) return `${reportHead}<p class="card order">حددي بداية الفترة ونهايتها، واجعلي البداية قبل النهاية.</p>`;
+  return `${reportHead}
     <div class="stats">
       <article class="stat"><span>Total Orders</span><b>${included.length}</b><span class="muted">بدون الملغاة${cancelledCount ? ` · استُبعد ${cancelledCount}` : ""}</span></article>
       <article class="stat"><span>Total Order Value</span><b>${catalog.money(orderValue)}</b><span class="muted">قيمة مستحقة، ليست تحصيلاً</span></article>
@@ -421,6 +481,23 @@ function bind() {
   if (customerSearch) customerSearch.oninput = () => {
     customerQuery = customerSearch.value;
     paintCustomers();
+  };
+  const periodSelect = document.getElementById("report-period");
+  if (periodSelect) periodSelect.onchange = () => {
+    reportPeriod = periodSelect.value;
+    render();
+  };
+  const reportStart = document.getElementById("report-from");
+  const reportEnd = document.getElementById("report-to");
+  if (reportStart) reportStart.onchange = () => {
+    reportFrom = reportStart.value;
+    reportPeriod = "custom";
+    render();
+  };
+  if (reportEnd) reportEnd.onchange = () => {
+    reportTo = reportEnd.value;
+    reportPeriod = "custom";
+    render();
   };
   bindStatusButtons();
   bindCustomerRows();
