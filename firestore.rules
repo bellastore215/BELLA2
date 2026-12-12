@@ -9,13 +9,12 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // Admins are granted only via Console / Admin SDK — clients cannot self-promote.
+    // Admins only via Console / Admin SDK — clients cannot self-promote.
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // Matches js/auth.js ensureCustomer fields for أثير.
     function customerWriteOk() {
       let data = request.resource.data;
       return data.keys().hasOnly([
@@ -32,7 +31,8 @@ service cloud.firestore {
         && data.createdAt is timestamp
         && data.updatedAt is timestamp
         && !('role' in data)
-        && !('isAdmin' in data);
+        && !('isAdmin' in data)
+        && !('admin' in data);
     }
 
     function customerUpdateOk() {
@@ -50,7 +50,8 @@ service cloud.firestore {
         && data.provider in ['password', 'google.com']
         && data.updatedAt is timestamp
         && !('role' in data)
-        && !('isAdmin' in data);
+        && !('isAdmin' in data)
+        && !('admin' in data);
     }
 
     function orderItemOk(item) {
@@ -108,9 +109,21 @@ service cloud.firestore {
 
     function orderStatusOk(status) {
       return status in [
-        'pending', 'cod_requested',
-        'confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'
+        'new', 'pending_confirmation', 'pending', 'cod_requested',
+        'confirmed', 'preparing', 'ready_for_delivery',
+        'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'returned'
       ];
+    }
+
+    function historyEntryOk(entry) {
+      return entry.keys().hasOnly(['from', 'to', 'at', 'by', 'note'])
+        && (entry.from == null || entry.from is string)
+        && entry.to is string
+        && orderStatusOk(entry.to)
+        && entry.at is timestamp
+        && (entry.by == null || entry.by is string)
+        && entry.note is string
+        && entry.note.size() <= 200;
     }
 
     function orderCreateOk() {
@@ -118,11 +131,12 @@ service cloud.firestore {
       return data.keys().hasOnly([
           'customerUid', 'guest', 'status', 'paymentMethod', 'paymentStatus',
           'contact', 'items', 'itemCount', 'subtotal', 'shipping', 'total',
-          'currency', 'createdAt', 'source'
+          'currency', 'createdAt', 'source',
+          'stockReserved', 'stockRestored', 'statusHistory'
         ])
         && data.paymentMethod == 'cod'
         && data.paymentStatus == 'unpaid'
-        && data.status in ['pending', 'cod_requested']
+        && data.status in ['new', 'pending', 'pending_confirmation', 'cod_requested']
         && data.currency == 'ILS'
         && data.source == 'web'
         && data.createdAt is timestamp
@@ -144,6 +158,12 @@ service cloud.firestore {
         && data.items.size() == data.itemCount
         && contactOk(data.contact)
         && data.guest is bool
+        && data.stockReserved is bool
+        && data.stockRestored is bool
+        && data.statusHistory is list
+        && data.statusHistory.size() >= 1
+        && data.statusHistory.size() <= 40
+        && historyEntryOk(data.statusHistory[0])
         && (
           (data.guest == true && data.customerUid == null)
           || (data.guest == false
@@ -175,7 +195,10 @@ service cloud.firestore {
 
     function orderAdminUpdateOk() {
       let affected = request.resource.data.diff(resource.data).affectedKeys();
-      return affected.hasOnly(['status', 'updatedAt', 'statusUpdatedAt', 'statusUpdatedBy'])
+      return affected.hasOnly([
+          'status', 'updatedAt', 'statusUpdatedAt', 'statusUpdatedBy',
+          'statusHistory', 'stockRestored', 'inventoryRestoredAt', 'stockReserved'
+        ])
         && orderStatusOk(request.resource.data.status)
         && request.resource.data.paymentMethod == resource.data.paymentMethod
         && request.resource.data.paymentStatus == resource.data.paymentStatus
@@ -183,7 +206,15 @@ service cloud.firestore {
         && request.resource.data.total == resource.data.total
         && request.resource.data.items == resource.data.items
         && request.resource.data.contact == resource.data.contact
-        && request.resource.data.customerUid == resource.data.customerUid;
+        && request.resource.data.customerUid == resource.data.customerUid
+        && request.resource.data.statusHistory is list
+        && request.resource.data.statusHistory.size() >= 1
+        && request.resource.data.statusHistory.size() <= 60
+        && (
+          !('statusHistory' in resource.data)
+          || !(resource.data.statusHistory is list)
+          || request.resource.data.statusHistory.size() >= resource.data.statusHistory.size()
+        );
     }
 
     function productWriteOk() {
@@ -206,7 +237,7 @@ service cloud.firestore {
         && data.description is string
         && data.description.size() <= 800
         && data.image is string
-        && data.image.size() <= 500
+        && data.image.size() <= 2000
         && data.imageAlt is string
         && data.imageAlt.size() <= 240
         && data.featured is bool
@@ -217,7 +248,28 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    // Manual bootstrap only — no client create/update/delete.
+    function inventoryWriteOk() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'productId', 'stock', 'lowStockThreshold', 'updatedAt'
+        ])
+        && data.productId is string
+        && data.productId.size() > 0
+        && data.productId.size() <= 80
+        && data.stock is map
+        && data.stock.keys().hasOnly(['20', '30', '40'])
+        && data.stock['20'] is number
+        && data.stock['30'] is number
+        && data.stock['40'] is number
+        && data.stock['20'] >= 0
+        && data.stock['30'] >= 0
+        && data.stock['40'] >= 0
+        && data.lowStockThreshold is number
+        && data.lowStockThreshold >= 0
+        && data.lowStockThreshold <= 1000
+        && data.updatedAt is timestamp;
+    }
+
     match /admins/{uid} {
       allow read: if isSelf(uid) || isAdmin();
       allow create, update, delete: if false;
@@ -237,13 +289,88 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Public can decrement via order transaction; only admins may raise stock freely.
+    // Create/update allowed for signed-in checkout reservation OR admin.
+    match /inventory/{productId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && inventoryWriteOk()
+          && request.resource.data.productId == productId
+        || (
+          signedIn()
+          && inventoryWriteOk()
+          && request.resource.data.productId == productId
+          && (
+            !exists(/databases/$(database)/documents/inventory/$(productId))
+            || (
+              request.resource.data.stock['20'] <= resource.data.stock['20']
+              && request.resource.data.stock['30'] <= resource.data.stock['30']
+              && request.resource.data.stock['40'] <= resource.data.stock['40']
+            )
+          )
+        )
+        || (
+          // Guest COD: allow decrement-only updates without auth when stock does not increase.
+          inventoryWriteOk()
+          && request.resource.data.productId == productId
+          && exists(/databases/$(database)/documents/inventory/$(productId))
+          && request.resource.data.stock['20'] <= resource.data.stock['20']
+          && request.resource.data.stock['30'] <= resource.data.stock['30']
+          && request.resource.data.stock['40'] <= resource.data.stock['40']
+          && request.resource.data.lowStockThreshold == resource.data.lowStockThreshold
+        );
+      allow delete: if isAdmin();
+    }
+
     match /orders/{orderId} {
       allow create: if orderCreateOk();
       allow read: if isAdmin()
-        || (signedIn()
-            && resource.data.customerUid == request.auth.uid);
+        || (signedIn() && resource.data.customerUid == request.auth.uid);
       allow update: if isAdmin() && orderAdminUpdateOk();
       allow delete: if false;
+    }
+
+    match /adminActivity/{activityId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'action', 'meta', 'adminUid', 'adminEmail', 'createdAt'
+        ])
+        && request.resource.data.action is string
+        && request.resource.data.action.size() > 0
+        && request.resource.data.action.size() <= 80
+        && request.resource.data.createdAt is timestamp;
+      allow update, delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'type', 'title', 'body', 'meta', 'read', 'createdAt'
+        ])
+        && request.resource.data.type is string
+        && request.resource.data.title is string
+        && request.resource.data.body is string
+        && request.resource.data.read == false
+        && request.resource.data.createdAt is timestamp;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['read', 'readAt'])
+        && request.resource.data.read is bool;
+      allow delete: if isAdmin();
+    }
+
+    match /reports/{reportId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.generatedBy == request.auth.uid
+        && request.resource.data.keys().hasAll([
+          'period', 'rangeStart', 'rangeEnd', 'metrics', 'generatedAt', 'generatedBy'
+        ])
+        && request.resource.data.period is string
+        && request.resource.data.generatedAt is timestamp;
+      allow update, delete: if false;
     }
   }
 }

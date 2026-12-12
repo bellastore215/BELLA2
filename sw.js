@@ -1,4 +1,4 @@
-var CACHE = "atheer-v63";
+var CACHE = "atheer-v64";
 var ASSETS = [
   "./",
   "./index.html",
@@ -8,7 +8,9 @@ var ASSETS = [
   "./js/pricing.js?v=9",
   "./js/data.js?v=26",
   "./js/cart.js?v=9",
-  "./js/orders.js?v=1",
+  "./js/order-status.js?v=1",
+  "./js/inventory.js?v=1",
+  "./js/orders.js?v=2",
   "./js/app.js?v=28",
   "./assets/favicon.svg",
   "./fonts/ArefRuqaa-Regular-Arabic.woff2",

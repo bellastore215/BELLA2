@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>لوحة التحكم — أثير</title>
-  <meta name="description" content="لوحة إدارة متجر أثير للعطور">
+  <title>بوابة الإدارة — أثير</title>
+  <meta name="description" content="بوابة إدارة متجر أثير للعطور">
   <meta name="theme-color" content="#FFF9F5">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./admin.css?v=1">
+  <link rel="stylesheet" href="./admin.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#admin-main">تخطي إلى المحتوى</a>
@@ -23,8 +23,8 @@
           </svg>
           أثير
         </p>
-        <h1>لوحة التحكم</h1>
-        <p class="lede">دخول المشرفين فقط. حسابات العملاء لا تملك صلاحية الوصول.</p>
+        <h1>بوابة الإدارة</h1>
+        <p class="lede">دخول المشرفين فقط. لا يوجد تسجيل عام لهذه البوابة، وحسابات العملاء لا تُرقّى تلقائياً.</p>
         <form id="admin-login-form" novalidate>
           <div class="field">
             <label for="admin-email">البريد الإلكتروني</label>
@@ -40,7 +40,7 @@
         <p class="hint">
           لأول مشرف: أنشئ المستخدم في Authentication ثم أضف مستند
           <code dir="ltr">admins/{uid}</code>
-          يدوياً من Firebase Console. لا يمكن لأي مستخدم ترقية نفسه.
+          يدوياً من Firebase Console. القواعد تمنع أي ترقية ذاتية من الواجهة.
         </p>
         <p class="hint"><a href="../">العودة إلى المتجر</a></p>
       </div>
@@ -50,14 +50,17 @@
       <aside class="sidebar" id="sidebar" aria-label="قائمة الإدارة">
         <div class="sidebar-brand">
           <span class="brand-mark">أثير</span>
-          <span class="brand-sub">لوحة الإدارة</span>
+          <span class="brand-sub">بوابة الإدارة</span>
         </div>
         <nav class="sidebar-nav">
-          <a href="#/" data-nav="overview">نظرة عامة</a>
-          <a href="#/orders" data-nav="orders">إدارة الطلبات</a>
-          <a href="#/products" data-nav="products">إدارة المنتجات</a>
+          <a href="#/" data-nav="overview">لوحة المؤشرات</a>
+          <a href="#/orders" data-nav="orders">الطلبات</a>
+          <a href="#/products" data-nav="products">المنتجات</a>
+          <a href="#/inventory" data-nav="inventory">المخزون</a>
           <a href="#/customers" data-nav="customers">العملاء</a>
-          <a href="#/reports" data-nav="reports">تقارير المبيعات</a>
+          <a href="#/reports" data-nav="reports">التقارير</a>
+          <a href="#/periodic" data-nav="periodic">التقارير الدورية</a>
+          <a href="#/activity" data-nav="activity">النشاط والتنبيهات</a>
         </nav>
         <div class="sidebar-foot">
           <p id="admin-user-label" class="admin-user" dir="ltr"></p>
@@ -72,9 +75,12 @@
             القائمة
           </button>
           <div class="topbar-titles">
-            <h1 id="page-title">نظرة عامة</h1>
+            <h1 id="page-title">لوحة المؤشرات</h1>
             <p id="page-subtitle" class="page-subtitle"></p>
           </div>
+          <button type="button" class="btn btn-ghost notify-bell" id="notify-bell" aria-label="التنبيهات">
+            تنبيهات <span id="notify-count" class="pill" hidden>0</span>
+          </button>
         </header>
         <main id="admin-main" class="content" tabindex="-1"></main>
       </div>
@@ -82,6 +88,7 @@
   </div>
 
   <div id="sidebar-backdrop" class="backdrop" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <dialog id="confirm-dialog">
     <form method="dialog" class="dialog-card">
@@ -97,11 +104,15 @@
   <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-storage-compat.js"></script>
   <script src="../js/firebase-config.js?v=1"></script>
   <script src="../js/auth.js?v=1"></script>
   <script src="../js/pricing.js?v=9"></script>
   <script src="../js/data.js?v=26"></script>
-  <script src="../js/orders.js?v=1"></script>
-  <script src="./admin.js?v=1"></script>
+  <script src="../js/order-status.js?v=1"></script>
+  <script src="../js/inventory.js?v=1"></script>
+  <script src="../js/orders.js?v=2"></script>
+  <script src="../js/admin-services.js?v=1"></script>
+  <script src="./admin.js?v=2"></script>
 </body>
 </html>
