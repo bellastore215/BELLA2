@@ -27,6 +27,9 @@ const titles = {
 let section = "overview";
 let orderFilter = "all";
 let orderQuery = "";
+let customerFilter = "all";
+let customerQuery = "";
+let openCustomer = "";
 let orders = [];
 let customers = [];
 let ordersError = "";
@@ -195,14 +198,88 @@ function renderProducts() {
     ${deleted.length ? `<div class="stack">${deleted.map((item) => productEditor(item)).join("")}</div>` : `<p class="card order">لا توجد عطور محذوفة.</p>`}`;
 }
 
+function ordersFor(person) {
+  return orders.filter((order) => order.customerUid === person.id)
+    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+}
+
+function purchaseValue(list) {
+  return list.filter((order) => order.status !== "cancelled")
+    .reduce((sum, order) => sum + Number(order.total || 0), 0);
+}
+
+function customerPhone(person, history) {
+  if (person.phoneNumber) return person.phoneNumber;
+  const withPhone = history.find((order) => order.customerPhone);
+  return withPhone ? withPhone.customerPhone : "";
+}
+
+function customerName(person, history) {
+  if (person.fullName) return person.fullName;
+  const withName = history.find((order) => order.customerName);
+  return withName ? withName.customerName : "";
+}
+
+function visibleCustomers() {
+  const term = customerQuery.trim().toLowerCase();
+  return customers.filter((person) => {
+    const history = ordersFor(person);
+    const name = customerName(person, history);
+    const phone = customerPhone(person, history);
+    const count = history.length;
+    if (customerFilter === "repeat" && count < 2) return false;
+    if (customerFilter === "with-orders" && count < 1) return false;
+    if (customerFilter === "none" && count !== 0) return false;
+    if (!term) return true;
+    return [name, person.email, phone].join(" ").toLowerCase().includes(term);
+  }).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+}
+
+function customerTable() {
+  if (!customers.length) return `<p class="card order">لا يوجد زبائن مسجلون بعد.</p>`;
+  const visible = visibleCustomers();
+  if (!visible.length) return `<p class="card order">لا توجد نتائج لهذا البحث.</p>`;
+  const countLabel = ordersReady ? "" : "جاري الحساب";
+  return `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>Customer Name</th><th>Customer Email</th><th>Customer Phone</th>
+      <th>Customer Registration Date</th><th>Total Number of Orders</th><th>Total Purchase Value</th>
+    </tr></thead>
+    <tbody>${visible.map((person) => {
+      const history = ordersFor(person);
+      const count = history.length;
+      const repeat = count >= 2;
+      const open = openCustomer === person.id;
+      const historyRows = open ? `<tr class="history"><td colspan="6">${history.length ? history.map((order) => `
+        <div>${esc(order.id)} · ${esc(catalog.STATUS_LABEL[order.status] || order.status)} · ${esc(catalog.money(order.total))} · ${esc(when(order.createdAt))}<br>
+        ${(order.lines || []).map((line) => `${esc(line.name)} · ${esc(line.ml)} مل × ${esc(line.qty)}`).join("<br>")}</div>`).join("") : `<div>لا توجد طلبات مرتبطة بهذا الحساب.</div>`}</td></tr>` : "";
+      return `<tr>
+        <td><button type="button" class="linkish" data-customer="${esc(person.id)}">${esc(customerName(person, history) || "—")}</button>${repeat ? ` <span class="badge confirmed">زبون متكرر</span>` : ""}</td>
+        <td>${esc(person.email || "—")}</td>
+        <td>${esc(customerPhone(person, history) || "—")}</td>
+        <td>${esc(when(person.createdAt))}</td>
+        <td>${ordersReady ? count : countLabel}</td>
+        <td>${ordersReady ? catalog.money(purchaseValue(history)) : countLabel}</td>
+      </tr>${historyRows}`;
+    }).join("")}</tbody>
+  </table></div>`;
+}
+
 function renderCustomers() {
   if (!customersReady) return `<p>جاري تحميل الزبائن…</p>`;
   if (customersError) return `<p class="bad">${esc(customersError)}</p>`;
-  if (!customers.length) return `<p class="card order">لا يوجد زبائن محفوظون بعد.</p>`;
-  return `<table><thead><tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>المعرّف</th></tr></thead><tbody>
-    ${customers.map((person) => `<tr><td>${esc(person.fullName || "—")}</td><td>${esc(person.email || "—")}</td><td>${esc(person.phoneNumber || "—")}</td><td>${esc(person.id)}</td></tr>`).join("")}
-  </tbody></table>
-  <p class="muted">لا يمكن منح صلاحية المدير من هنا. المالك ينشئ admins/{uid} يدوياً من Firebase.</p>`;
+  const repeatCount = ordersReady ? customers.filter((person) => ordersFor(person).length >= 2).length : null;
+  return `<p class="muted">البيانات من حسابات Firestore فقط. لا تُعرض كلمات المرور ولا رموز الدخول.${repeatCount == null ? "" : ` الزبائن المتكررون: ${repeatCount}.`}</p>
+    <div class="toolbar">
+      <select id="customer-filter">
+        <option value="all" ${customerFilter === "all" ? "selected" : ""}>كل الزبائن</option>
+        <option value="repeat" ${customerFilter === "repeat" ? "selected" : ""}>متكررون</option>
+        <option value="with-orders" ${customerFilter === "with-orders" ? "selected" : ""}>لديهم طلبات</option>
+        <option value="none" ${customerFilter === "none" ? "selected" : ""}>بدون طلبات</option>
+      </select>
+      <input id="customer-search" placeholder="بحث بالاسم أو البريد أو الهاتف" value="${esc(customerQuery)}" />
+    </div>
+    <div id="customer-results">${customerTable()}</div>`;
 }
 
 function renderReports() {
@@ -259,6 +336,23 @@ function bindStatusButtons() {
   });
 }
 
+function paintCustomers() {
+  const host = document.getElementById("customer-results");
+  if (section !== "customers" || !host) return false;
+  host.innerHTML = customerTable();
+  bindCustomerRows();
+  return true;
+}
+
+function bindCustomerRows() {
+  content.querySelectorAll("[data-customer]").forEach((button) => {
+    button.onclick = () => {
+      openCustomer = openCustomer === button.dataset.customer ? "" : button.dataset.customer;
+      paintCustomers();
+    };
+  });
+}
+
 function bind() {
   const filter = document.getElementById("status-filter");
   const search = document.getElementById("order-search");
@@ -270,7 +364,18 @@ function bind() {
     orderQuery = search.value;
     paintOrders();
   };
+  const customerSelect = document.getElementById("customer-filter");
+  const customerSearch = document.getElementById("customer-search");
+  if (customerSelect) customerSelect.onchange = () => {
+    customerFilter = customerSelect.value;
+    paintCustomers();
+  };
+  if (customerSearch) customerSearch.oninput = () => {
+    customerQuery = customerSearch.value;
+    paintCustomers();
+  };
   bindStatusButtons();
+  bindCustomerRows();
   content.querySelectorAll(".product-form").forEach((form) => {
     form.onsubmit = async (event) => {
       event.preventDefault();
@@ -398,6 +503,7 @@ function listen() {
     ordersReady = true;
     ordersError = "";
     if (paintOrders()) return;
+    if (paintCustomers()) return;
     if (section !== "products" && section !== "customers") render();
   }, () => {
     ordersReady = true;
@@ -408,7 +514,7 @@ function listen() {
     customers = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
     customersReady = true;
     customersError = "";
-    if (section === "customers") render();
+    if (section === "customers" && !paintCustomers()) render();
   }, () => {
     customersReady = true;
     customersError = "تعذر قراءة الزبائن.";
