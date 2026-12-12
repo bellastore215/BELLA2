@@ -469,9 +469,9 @@
     var featured = state.products.filter(function (product) { return product.featured; });
     var hero = h("section", { class: "hero container" }, [
       h("div", { class: "hero-copy" }, [
-        h("p", { class: "eyebrow" }, ["عطرك المفضل، بطريقتك"]),
+        h("p", { class: "eyebrow" }, ["ELORA"]),
         h("h1", {}, ["فخامتك، بحجمك"]),
-        h("p", { class: "desc" }, ["اكتشف عطورك المفضلة بأحجام صغيرة تناسب ذوقك وميزانيتك."]),
+        h("p", { class: "desc" }, ["عطرك المفضل، بطريقتك — اكتشف عطور المصممين بأحجام صغيرة تناسب ذوقك وميزانيتك."]),
         h("div", { class: "hero-actions" }, [
           h("a", { class: "btn", href: "#collection" }, ["تسوّق العطور"]),
           h("p", { class: "sizes-note" }, ["20 مل · 30 مل · 40 مل"])

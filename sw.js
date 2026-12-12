@@ -1,4 +1,4 @@
-var CACHE = "atheer-v64";
+var CACHE = "elora-v65";
 var ASSETS = [
   "./",
   "./index.html",
@@ -6,12 +6,12 @@ var ASSETS = [
   "./js/firebase-config.js?v=1",
   "./js/auth.js?v=1",
   "./js/pricing.js?v=9",
-  "./js/data.js?v=26",
+  "./js/data.js?v=27",
   "./js/cart.js?v=9",
   "./js/order-status.js?v=1",
   "./js/inventory.js?v=1",
   "./js/orders.js?v=2",
-  "./js/app.js?v=28",
+  "./js/app.js?v=29",
   "./assets/favicon.svg",
   "./fonts/ArefRuqaa-Regular-Arabic.woff2",
   "./fonts/ArefRuqaa-Regular-Latin.woff2",
