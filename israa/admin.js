@@ -135,7 +135,7 @@ function renderOverview() {
     <article class="stat"><span>Total Orders</span><b>${orders.length}</b><span class="muted">كل الطلبات المحفوظة</span></article>
     <article class="stat"><span>Total Sales</span><b>${catalog.money(sales)}</b><span class="muted">غير الملغاة</span></article>
     <article class="stat"><span>Pending Orders</span><b>${pending.length}</b><span class="muted">Pending · قيد الانتظار</span></article>
-    <article class="stat"><span>Average Order Value</span><b>${aov == null ? "—" : catalog.money(aov)}</b><span class="muted">${open.length ? "من الطلبات غير الملغاة" : "لا توجد طلبات لحساب المتوسط"}</span></article>
+    <article class="stat"><span>Average Order Value</span><b>${aov == null ? "—" : catalog.money(aov)}</b><span class="muted">${open.length ? "قيمة الطلبات غير الملغاة ÷ عددها" : "لا توجد طلبات لحساب المتوسط"}</span></article>
   </div>
   <h2>أحدث الطلبات</h2>
   ${orders.length ? `<div class="orders">${recent().map((order) => orderCard(order, false)).join("")}</div>` : `<p class="card order">لا توجد طلبات محفوظة بعد.</p>`}`;
@@ -282,26 +282,74 @@ function renderCustomers() {
     <div id="customer-results">${customerTable()}</div>`;
 }
 
+function unitsOf(order, match) {
+  return (order.lines || []).filter(match).reduce((total, line) => total + Number(line.qty || 0), 0);
+}
+
 function renderReports() {
   if (!ordersReady) return `<p>جاري تحميل الطلبات…</p>`;
   if (ordersError) return `<p class="bad">${esc(ordersError)}</p>`;
-  if (!orders.length) return `<p class="card order">لا توجد مبيعات محفوظة لعرضها.</p>`;
-  const groups = [...catalog.STATUS_FLOW, "cancelled"].map((status) => {
-    const list = orders.filter((order) => order.status === status);
-    return { status, count: list.length, total: sum(list) };
+  const included = salesOrders();
+  const cancelledCount = orders.length - included.length;
+  const delivered = orders.filter((order) => order.status === "delivered");
+  const orderValue = sum(included);
+  const aov = included.length ? orderValue / included.length : null;
+  const sizeRows = [30, 40, 50].map((ml) => {
+    const matching = included.filter((order) => unitsOf(order, (line) => Number(line.ml) === ml) > 0);
+    const units = matching.reduce((total, order) => total + unitsOf(order, (line) => Number(line.ml) === ml), 0);
+    return { ml, orders: matching.length, units };
   });
-  const max = Math.max(...groups.map((group) => group.total), 1);
-  const delivered = groups.find((group) => group.status === "delivered");
-  return `<div class="stats">
-    <article class="stat"><span>طلبات غير ملغاة</span><b>${catalog.money(sum(salesOrders()))}</b></article>
-    <article class="stat"><span>Delivered</span><b>${catalog.money(delivered.total)}</b><span class="muted">${delivered.count} طلب</span></article>
-  </div>
-  <div class="stack" style="margin-top:1rem">${groups.map((group) => `
-    <article class="card order">
-      <div>${esc(catalog.STATUS_LABEL[group.status])} · ${group.count}</div>
-      <div>${catalog.money(group.total)}</div>
-      <div class="bar"><span style="width:${Math.round(group.total / max * 100)}%"></span></div>
-    </article>`).join("")}</div>`;
+  const otherSizes = [...new Set(included.flatMap((order) => (order.lines || []).map((line) => Number(line.ml))))]
+    .filter((ml) => ![30, 40, 50].includes(ml));
+  const maxSizeOrders = Math.max(...sizeRows.map((row) => row.orders), 1);
+  const productMap = new Map();
+  for (const order of included) {
+    const seen = new Set();
+    for (const line of order.lines || []) {
+      const key = line.id || line.name;
+      const current = productMap.get(key) || { name: line.name || key, units: 0, value: 0, orders: 0 };
+      current.units += Number(line.qty || 0);
+      current.value += Number(line.unitPrice || 0) * Number(line.qty || 0);
+      if (!seen.has(key)) current.orders += 1;
+      seen.add(key);
+      productMap.set(key, current);
+    }
+  }
+  const products = [...productMap.values()].sort((a, b) => b.units - a.units || b.value - a.value);
+  const maxUnits = Math.max(...products.map((item) => item.units), 1);
+  const customerRows = customers.map((person) => {
+    const history = ordersFor(person).filter((order) => order.status !== "cancelled");
+    return { name: customerName(person, history) || person.email || "—", count: history.length };
+  }).filter((row) => row.count > 0).sort((a, b) => b.count - a.count);
+  const repeatRows = customerRows.filter((row) => row.count >= 2);
+  return `<p class="muted">تشمل التقارير الطلبات بحالات Pending وConfirmed وPreparing وOut for Delivery وDelivered. الطلب الملغى خارج العد. Total Order Value هو مجموع قيمة الطلب المستحقة عند الاستلام، وAOV = هذه القيمة ÷ عدد هذه الطلبات. المبلغ المقبوض يظهر فقط للطلبات Delivered ولا يدخل في المتوسط.</p>
+    <div class="stats">
+      <article class="stat"><span>Total Orders</span><b>${included.length}</b><span class="muted">بدون الملغاة${cancelledCount ? ` · استُبعد ${cancelledCount}` : ""}</span></article>
+      <article class="stat"><span>Total Order Value</span><b>${catalog.money(orderValue)}</b><span class="muted">قيمة مستحقة، ليست تحصيلاً</span></article>
+      <article class="stat"><span>Average Order Value</span><b>${aov == null ? "—" : catalog.money(aov)}</b><span class="muted">${included.length ? "قيمة الطلبات ÷ عددها" : "لا توجد طلبات لحساب المتوسط"}</span></article>
+      <article class="stat"><span>Collected on delivery</span><b>${catalog.money(sum(delivered))}</b><span class="muted">${delivered.length} طلب مسلّم · خارج الـ AOV</span></article>
+    </div>
+    <h2>Best-Selling Perfume Sizes</h2>
+    ${included.length ? "" : `<p class="card order">لا توجد طلبات غير ملغاة لرسم الأحجام.</p>`}
+    <div class="stack">${sizeRows.map((row) => `
+      <article class="card order">
+        <div>${row.ml} ml · ${row.orders} طلب · ${row.units} وحدة</div>
+        <div class="bar"><span style="width:${Math.round(row.orders / maxSizeOrders * 100)}%"></span></div>
+      </article>`).join("")}
+      ${otherSizes.map((ml) => `<p class="muted">يوجد أيضاً حجم ${ml} مل في طلبات محفوظة أقدم، وهو خارج رسم ٣٠ و٤٠ و٥٠.</p>`).join("")}
+    </div>
+    <h2>Best-Selling Perfume Products</h2>
+    ${products.length ? `<div class="stack">${products.map((item) => `
+      <article class="card order">
+        <div>${esc(item.name)} · ${item.units} وحدة · ${item.orders} طلب · ${catalog.money(item.value)}</div>
+        <div class="bar"><span style="width:${Math.round(item.units / maxUnits * 100)}%"></span></div>
+      </article>`).join("")}</div>` : `<p class="card order">لا توجد عطور مباعة في الطلبات غير الملغاة.</p>`}
+    <h2>Repeat Customers</h2>
+    <p class="muted">${repeatRows.length} زبون بحساب مسجل وطلبين غير ملغيين على الأقل.</p>
+    ${customerRows.length ? `<div class="table-wrap"><table>
+      <thead><tr><th>Customer Name</th><th>Number of Orders</th><th>Repeat</th></tr></thead>
+      <tbody>${customerRows.map((row) => `<tr><td>${esc(row.name)}</td><td>${row.count}</td><td>${row.count >= 2 ? "زبون متكرر" : "—"}</td></tr>`).join("")}</tbody>
+    </table></div>` : `<p class="card order">لا توجد طلبات مرتبطة بحسابات مسجلة.</p>`}`;
 }
 
 function render() {
@@ -514,7 +562,9 @@ function listen() {
     customers = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
     customersReady = true;
     customersError = "";
-    if (section === "customers" && !paintCustomers()) render();
+    if (section === "customers") {
+      if (!paintCustomers()) render();
+    } else if (section === "reports") render();
   }, () => {
     customersReady = true;
     customersError = "تعذر قراءة الزبائن.";

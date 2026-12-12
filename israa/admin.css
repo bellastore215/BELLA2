@@ -29,7 +29,7 @@ textarea { min-height: 88px; }
 .main { padding: 1rem 1.2rem 2rem; }
 .top { display: flex; gap: 0.8rem; align-items: center; margin-bottom: 1rem; }
 #menu { display: none; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; }
 .stat { padding: 0.9rem; }
 .stat b { display: block; font-size: 1.4rem; margin-top: 0.3rem; }
 .stack { display: grid; gap: 0.7rem; }
