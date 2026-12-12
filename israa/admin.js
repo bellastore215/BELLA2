@@ -167,7 +167,7 @@ function productEditor(item) {
   const existing = Boolean(item);
   const id = existing ? item.id : "";
   return `<form class="card order product-form" data-product="${esc(id)}" data-new="${existing ? "0" : "1"}">
-    ${existing ? `<p class="muted">المعرّف ${esc(id)} ثابت حتى تبقى الطلبات القديمة مرتبطة به.</p>` : `<label>معرّف لاتيني<input name="id" required pattern="[a-z0-9-]{2,40}" placeholder="rose-oud" /></label>`}
+    ${existing ? `<p class="muted">المعرّف ${esc(id)} ثابت حتى تبقى الطلبات القديمة مرتبطة به.</p>` : `<label>معرّف لاتيني<input name="id" required pattern="[a-z0-9\\-]{2,40}" placeholder="rose-oud" /></label>`}
     <label>الاسم<input name="name" required maxlength="80" value="${esc(item?.name || "")}" /></label>
     <label>الماركة<input name="brand" required maxlength="80" value="${esc(item?.brand || "")}" /></label>
     <label>الوصف<textarea name="blurb" required maxlength="400">${esc(item?.blurb || "")}</textarea></label>
