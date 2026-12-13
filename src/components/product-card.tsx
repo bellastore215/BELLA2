@@ -39,7 +39,7 @@ export function ProductCard({ product, size }: { product: Product; size?: Size }
               role="radio"
               aria-checked={option === selected}
               dir="ltr"
-              className={`min-h-11 flex-1 rounded-sm border text-sm ${option === selected ? "border-ink bg-ink text-ivory" : "border-line bg-paper"}`}
+              className={`min-h-11 flex-1 rounded-sm border text-sm ${option === selected ? "border-rose bg-rose text-white" : "border-line bg-paper"}`}
               onClick={() => setSelected(option)}
             >
               {option} ml
@@ -53,7 +53,7 @@ export function ProductCard({ product, size }: { product: Product; size?: Size }
         >
           {t.addToCart}
         </button>
-        <p role="status" aria-live="polite" className="mt-2 min-h-5 text-sm text-gold">{status}</p>
+        <p role="status" aria-live="polite" className="mt-2 min-h-5 text-sm text-rose">{status}</p>
       </div>
     </article>
   );

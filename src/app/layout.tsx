@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: "Preview storefront for fragrance decants in 20, 30, and 40 ml. Display prices in ILS. No checkout payment.",
 };
 
-export const viewport: Viewport = { themeColor: "#f7f3eb", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f7e7ec", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

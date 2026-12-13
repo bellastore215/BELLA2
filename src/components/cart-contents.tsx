@@ -19,7 +19,7 @@ export function CartContents({ compact = false }: { compact?: boolean }) {
       <div className="py-6">
         <h2 className="font-display text-4xl">{t.cartEmptyTitle}</h2>
         <p className="mt-3 max-w-md text-sm text-muted">{t.cartEmptyBody}</p>
-        <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm text-gold">{status}</p>
+        <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm text-rose">{status}</p>
         <Link href="/catalog" className="btn btn-solid mt-6">{t.continueShopping}</Link>
       </div>
     );
@@ -33,7 +33,7 @@ export function CartContents({ compact = false }: { compact?: boolean }) {
 
   return (
     <div>
-      <p role="status" aria-live="polite" className="min-h-6 text-sm text-gold">{status}</p>
+      <p role="status" aria-live="polite" className="min-h-6 text-sm text-rose">{status}</p>
       <ul className={compact ? "space-y-6" : "space-y-6 lg:hidden"}>
         {rows.map((row) => (
           <li key={`${row.item.slug}-${row.item.size}`} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3">

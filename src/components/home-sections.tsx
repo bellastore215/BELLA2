@@ -53,11 +53,11 @@ export function HomeSections() {
             <Link key={brand.slug} href={`/brand/${brand.slug}`} className="overflow-hidden bg-paper">
               <div className="relative aspect-[3/4] bg-sand">
                 <FragranceVisual src={brand.image} ready={brand.imageReady} alt={brand.imageAlt} title={latin[brand.slug]} sizes="33vw" />
-                <span className="absolute top-3 start-3 bg-paper/95 px-2 py-1 text-[11px] text-gold">ديكَنت</span>
+                <span className="absolute top-3 start-3 bg-paper/95 px-2 py-1 text-[11px] text-rose">ديكَنت</span>
               </div>
               <div className="p-4">
                 <h3 dir="ltr" className="font-display text-2xl tracking-[0.12em]">{latin[brand.slug]}</h3>
-                <p className="mt-2 text-sm text-gold">{brand.ctaAr}</p>
+                <p className="mt-2 text-sm text-rose">{brand.ctaAr}</p>
               </div>
             </Link>
           ))}

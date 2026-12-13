@@ -29,7 +29,7 @@ export function OffBadge({ shekels, label }: { shekels: number; label: string })
   const quote = quoteListPrice(shekels);
   if (!quote.eligible) return null;
   return (
-    <span dir="ltr" className="absolute top-3 end-3 rounded-sm bg-ink px-2 py-1 text-[11px] tracking-wide text-ivory">
+    <span dir="ltr" className="absolute top-3 end-3 rounded-sm bg-rose px-2 py-1 text-[11px] tracking-wide text-white">
       {label}
     </span>
   );
