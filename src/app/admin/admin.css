@@ -1,0 +1,45 @@
+.bella-admin { min-height: 100vh; background: var(--ivory); color: var(--ink); }
+.bella-admin-shell { display: flex; min-height: 100vh; }
+.bella-admin-side {
+  width: 16.5rem;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border-inline-start: 1px solid var(--line);
+  background: var(--paper);
+  padding: 1rem 0.75rem;
+}
+.bella-admin-side a,
+.bella-admin-side button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  padding-inline: 0.75rem;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.bella-admin-side a[aria-current="page"] { background: var(--sand); }
+.bella-admin-main { min-width: 0; flex: 1; padding: 1.25rem; }
+.admin-card { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 1rem; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.admin-table th, .admin-table td { border-bottom: 1px solid var(--line); padding: 0.65rem 0.4rem; text-align: start; vertical-align: top; }
+.admin-input, .bella-admin select, .bella-admin textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.bella-admin select, .admin-input { min-height: 44px; padding-inline: 0.75rem; }
+.bella-admin textarea { padding: 0.75rem; }
+
+@media (max-width: 900px) {
+  .bella-admin-shell { flex-direction: column; }
+  .bella-admin-side { width: auto; border-inline-start: 0; border-bottom: 1px solid var(--line); }
+}
+
+@media print {
+  .bella-admin-side, .no-print { display: none !important; }
+  .bella-admin-main { padding: 0; }
+}

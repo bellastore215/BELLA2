@@ -27,6 +27,7 @@ type CartContextValue = {
   addItem: (item: { slug: string; size: Size; qty?: number }) => void;
   setQty: (slug: string, size: Size, qty: number) => void;
   remove: (slug: string, size: Size) => void;
+  clear: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -117,6 +118,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setFeedback({ type: "updated", slug, size, qty: capped });
   }, []);
 
+  const clear = useCallback(() => {
+    setItems([]);
+    setFeedback(null);
+    setOpen(false);
+  }, []);
+
   const remove = useCallback<CartContextValue["remove"]>((slug, size) => {
     setItems((current) => current.filter((item) => !(item.slug === slug && item.size === size)));
     setFeedback({ type: "removed", slug, size });
@@ -139,8 +146,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       addItem,
       setQty,
       remove,
+      clear,
     }),
-    [items, count, totals.listAgorot, totals.discountAgorot, totals.saleAgorot, ready, open, feedback, addItem, setQty, remove],
+    [items, count, totals.listAgorot, totals.discountAgorot, totals.saleAgorot, ready, open, feedback, addItem, setQty, remove, clear],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

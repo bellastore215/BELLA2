@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:customer": "node --experimental-strip-types --test src/lib/customer-profile.test.ts"
+    "test:customer": "node --experimental-strip-types --test src/lib/customer-profile.test.ts",
+    "test:admin": "node --experimental-strip-types --test src/lib/admin/domain.test.ts",
+    "test": "npm run test:customer && npm run test:admin"
   },
   "dependencies": {
     "firebase": "^11.10.0",

@@ -9,6 +9,7 @@ import { useCart } from "@/components/cart-provider";
 import { useLocale } from "@/components/locale-provider";
 import { brandName, getProduct } from "@/lib/catalog";
 import { formatAgorot, quoteLine } from "@/lib/money";
+import { createClientRequestId, submitCheckoutOrder } from "@/lib/place-order";
 
 type Fields = { name: string; phone: string; city: string; area: string; address: string; email: string; notes: string; map: string; code: string };
 type Errors = Partial<Record<keyof Fields, string>>;
@@ -32,7 +33,7 @@ function validate(fields: Fields): Errors {
 }
 
 export function CheckoutForm() {
-  const { items, listAgorot, discountAgorot, saleAgorot, ready } = useCart();
+  const { items, listAgorot, discountAgorot, saleAgorot, ready, clear } = useCart();
   const { locale, t } = useLocale();
   const [fields, setFields] = useState<Fields>(empty);
   const [errors, setErrors] = useState<Errors>({});
@@ -40,8 +41,9 @@ export function CheckoutForm() {
   const [notice, setNotice] = useState("");
   const [guestPrompt, setGuestPrompt] = useState(true);
   const lock = useRef(false);
+  const requestId = useRef<string | null>(null);
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (lock.current) return;
     lock.current = true;
@@ -49,8 +51,25 @@ export function CheckoutForm() {
     setNotice("");
     const nextErrors = validate(fields);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) {
+    if (Object.keys(nextErrors).length > 0) {
+      lock.current = false;
+      setPending(false);
+      return;
+    }
+    if (!requestId.current) requestId.current = createClientRequestId();
+    const result = await submitCheckoutOrder({
+      fields,
+      lines: items.map((item) => ({ slug: item.slug, size: item.size, qty: item.qty })),
+      clientRequestId: requestId.current,
+    });
+    if (result.ok) {
+      clear();
+      requestId.current = null;
+      setNotice(`تم حفظ الطلب برقم ${result.orderId}. الدفع عند الاستلام فقط، ولم يُحصَّل أي مبلغ عبر الإنترنت.`);
+    } else if (result.unavailable) {
       setNotice("لم يُنشأ الطلب. لا يوجد خادم يستقبل الطلبات، ولم يُرسل شيء. السلة بقيت كما هي.");
+    } else {
+      setNotice(result.message);
     }
     lock.current = false;
     setPending(false);
@@ -90,7 +109,7 @@ export function CheckoutForm() {
         <h1 className="font-display text-4xl sm:text-5xl">معلومات التوصيل</h1>
         <Link href="/cart" className="btn btn-line">العودة إلى السلة</Link>
       </div>
-      <p className="mt-3 max-w-2xl text-sm text-muted">الطلب لا يُرسل إلى خادم بعد. الدفع عند الاستلام هو الطريقة الوحيدة، ولا يوجد دفع عبر الإنترنت.</p>
+      <p className="mt-3 max-w-2xl text-sm text-muted">الدفع عند الاستلام هو الطريقة الوحيدة، ولا يوجد دفع عبر الإنترنت. يُحفظ الطلب فقط إذا قبلته خدمة الطلبات والمخزون؛ وإلا تبقى السلة كما هي ولا يُرسل شيء.</p>
       {guestPrompt ? (
         <aside className="mt-6 rounded-lg border border-line bg-paper p-4">
           <p>أول مرة تتسوقي من <span dir="ltr">BELLA</span>؟</p>

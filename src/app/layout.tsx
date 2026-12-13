@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Noto_Naskh_Arabic, Outfit } from "next/font/google";
-import { CartDrawer } from "@/components/cart-drawer";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
-import { MobileBottomNavigation } from "@/components/mobile-bottom-navigation";
 import { Providers } from "@/components/providers";
+import { SiteFrame } from "@/components/site-frame";
 import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
@@ -24,11 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         <script dangerouslySetInnerHTML={{ __html: 'try{var l=localStorage.getItem("bella-locale");if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}' }} />
         <Providers>
-          <Header />
-          <main id="content" className="pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
-          <Footer />
-          <MobileBottomNavigation />
-          <CartDrawer />
+          <SiteFrame>{children}</SiteFrame>
         </Providers>
       </body>
     </html>

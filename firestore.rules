@@ -1,11 +1,30 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn(uid) {
+    function passwordUser() {
       return request.auth != null
-        && request.auth.uid == uid
         && request.auth.token.firebase.sign_in_provider == 'password'
         && request.auth.token.email is string;
+    }
+
+    function signedIn(uid) {
+      return passwordUser() && request.auth.uid == uid;
+    }
+
+    function staffPath() {
+      return /databases/$(database)/documents/admins/$(request.auth.uid);
+    }
+
+    function staffData() {
+      return get(staffPath()).data;
+    }
+
+    function isActiveStaff() {
+      return passwordUser()
+        && exists(staffPath())
+        && staffData().active == true
+        && staffData().uid == request.auth.uid
+        && staffData().role in ['super_admin', 'order_manager', 'inventory_manager', 'reports_viewer'];
     }
 
     function customerShape(uid) {
@@ -26,13 +45,70 @@ service cloud.firestore {
     }
 
     match /customers/{uid} {
-      allow get: if signedIn(uid);
-      allow list: if false;
+      allow get: if signedIn(uid) || isActiveStaff();
+      allow list: if isActiveStaff();
       allow create: if signedIn(uid) && customerShape(uid);
       allow update: if signedIn(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt'])
         && request.resource.data.lastLoginAt == request.time;
       allow delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn(uid) || isActiveStaff();
+      allow list: if isActiveStaff();
+      allow create, update, delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isActiveStaff()
+        || (request.auth != null && resource.data.customerUid is string && resource.data.customerUid == request.auth.uid);
+      allow list: if isActiveStaff();
+      allow create, update, delete: if false;
+
+      match /statusHistory/{eventId} {
+        allow read: if isActiveStaff()
+          || (request.auth != null
+            && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid);
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /inventory/{slug} {
+      allow read: if isActiveStaff();
+      allow create, update, delete: if false;
+
+      match /movements/{movementId} {
+        allow read: if isActiveStaff();
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isActiveStaff();
+      allow create, delete: if false;
+      allow update: if isActiveStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
+        && request.resource.data.readBy.diff(resource.data.readBy).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.readBy[request.auth.uid] == request.time;
+    }
+
+    match /activity/{eventId} {
+      allow read: if isActiveStaff();
+      allow create, update, delete: if false;
+    }
+
+    match /savedReports/{reportId} {
+      allow read: if isActiveStaff();
+      allow create, update, delete: if false;
+    }
+
+    match /orderRequests/{requestId} {
+      allow read, write: if false;
+    }
+
+    match /orderThrottle/{phoneKey} {
+      allow read, write: if false;
     }
   }
 }
